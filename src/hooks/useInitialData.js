@@ -6,6 +6,21 @@ import {
 } from "@/api/academics";
 import { useState, useEffect } from "react";
 
+// Dropdown options must include every page of the lookup lists.
+const getAllOptions = async (getList) => {
+  const options = [];
+  let page = 1;
+
+  while (true) {
+    const { data } = await getList({ page });
+    if (Array.isArray(data)) return data;
+
+    options.push(...(data.results || []));
+    if (!data.next) return options;
+    page += 1;
+  }
+};
+
 export const useInitialData = () => {
   const [subjects, setSubjects] = useState([]);
   const [faculties, setFaculties] = useState([]);
@@ -24,16 +39,16 @@ export const useInitialData = () => {
           facultiesListResponse,
           classLevelsListResponse,
         ] = await Promise.all([
-          getSubjectList(),
-          getSchoolList(),
-          getFacultyList(),
-          getClassLevelList(),
+          getAllOptions(getSubjectList),
+          getAllOptions(getSchoolList),
+          getAllOptions(getFacultyList),
+          getAllOptions(getClassLevelList),
         ]);
 
-        setSubjects(subjectsListResponse.data?.results);
-        setFaculties(facultiesListResponse.data?.results);
-        setInstitutes(schoolsListResponse.data?.results);
-        setClassLevels(classLevelsListResponse.data?.results);
+        setSubjects(subjectsListResponse);
+        setFaculties(facultiesListResponse);
+        setInstitutes(schoolsListResponse);
+        setClassLevels(classLevelsListResponse);
       } catch (err) {
         setError(err);
         console.error(err);
