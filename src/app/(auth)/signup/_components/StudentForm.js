@@ -64,7 +64,7 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
       formData.append("school", data.schoolId);
     }
     formData.append("school_name", data?.school_name || "");
-    formData.append("school_type", data.school_type.toLowerCase());
+    formData.append("school_type", data.school_type);
     formData.append("class_level", data.class_level);
     formData.append("faculty", data.faculty);
     formData.append("address", data.address);
