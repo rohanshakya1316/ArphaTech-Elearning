@@ -86,7 +86,7 @@ const updateStudentProfile = async (data) => {
 const logout = async (refreshToken) => {
   return await api.post(`${config.apiUrl}/api/v1/auth/logout/`, {
     refresh: refreshToken,
-  });
+  }, { _logout: true });
 };
 
 // * Admin Only endpoints
