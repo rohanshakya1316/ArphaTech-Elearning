@@ -5,7 +5,7 @@ import {
   dashboardRoutes,
   roleLabels,
 } from "@/constants/dashboardNavigation";
-import { HOME_ROUTE } from "@/constants/routes";
+import { HOME_ROUTE, PROFILE_ROUTE } from "@/constants/routes";
 import { getImageUrl } from "@/helpers/getImage";
 import {
   GraduationCap,
@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const SidebarNavItem = ({ item, pathname, collapsed, onNavigate }) => {
   const Icon = item.icon;
@@ -66,6 +66,8 @@ const DashboardSidebar = ({
   onToggleCollapsed,
 }) => {
   const pathname = usePathname();
+
+  const router = useRouter();
 
   const normalizedRole = role?.toLowerCase();
   const navigation = dashboardNavigation[normalizedRole] || [];
@@ -164,7 +166,10 @@ const DashboardSidebar = ({
         </nav>
 
         {/* Bottom section */}
-        <div className="shrink-0 border-t border-slate-100 p-3">
+        <div
+          className="shrink-0 border-t border-slate-100 p-3 cursor-pointer"
+          onClick={() => router.replace(PROFILE_ROUTE)}
+        >
           <div
             className={`flex items-center gap-3 rounded-lg p-2 transition-all ${
               collapsed ? "flex-col justify-center" : ""
