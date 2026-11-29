@@ -97,8 +97,20 @@ const updateFaculty = async (id, data) => {
 };
 
 // * School Endpoints
-const getSchoolList = async () => {
-  return await axios.get(`${config.apiUrl}/api/v1/academics/schools/`);
+const getSchoolList = async ({
+  page = 1,
+  search = "",
+  school_type = "",
+  is_verified = "",
+} = {}) => {
+  return await axios.get(`${config.apiUrl}/api/v1/academics/schools/`, {
+    params: {
+      page: page,
+      search: search || undefined,
+      school_type: school_type || undefined,
+      is_verified: is_verified || undefined,
+    },
+  });
 };
 
 const createSchool = async (data) => {
