@@ -170,7 +170,7 @@ const SchoolManagementPage = () => {
       name: data.name.trim(),
       address: data.address.trim(),
       school_type: data.school_type,
-      ...(`${!isEditing}` && { is_verified: data.is_verified }),
+      ...(isEditing && { is_verified: data.is_verified }),
     };
     console.log(payload);
 
@@ -506,45 +506,47 @@ const SchoolManagementPage = () => {
 
               {/* Created By */}
               {isEditing && (
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-heading">
-                    Created By
+                <>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-heading">
+                      Created By
+                    </label>
+
+                    <input
+                      type="text"
+                      placeholder="e.g. John Doe"
+                      disabled={isEditing}
+                      {...register("created_by_name")}
+                      className={`${isEditing ? "cursor-not-allowed text-gray-400" : ""} w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10`}
+                    />
+
+                    {errors.created_by_name && (
+                      <p className="mt-1 text-xs text-error">
+                        {errors.created_by_name.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Verify Status */}
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 p-4">
+                    <div>
+                      <p className="text-sm font-semibold text-heading">
+                        Verify Status
+                      </p>
+
+                      <p className="mt-1 text-xs text-muted">
+                        Verify or unverify this school.
+                      </p>
+                    </div>
+
+                    <input
+                      type="checkbox"
+                      {...register("is_verified")}
+                      className="h-5 w-5 cursor-pointer accent-primary"
+                    />
                   </label>
-
-                  <input
-                    type="text"
-                    placeholder="e.g. John Doe"
-                    disabled={isEditing}
-                    {...register("created_by_name")}
-                    className={`${isEditing ? "cursor-not-allowed text-gray-400" : ""} w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10`}
-                  />
-
-                  {errors.created_by_name && (
-                    <p className="mt-1 text-xs text-error">
-                      {errors.created_by_name.message}
-                    </p>
-                  )}
-                </div>
+                </>
               )}
-
-              {/* Verify Status */}
-              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 p-4">
-                <div>
-                  <p className="text-sm font-semibold text-heading">
-                    Verify Status
-                  </p>
-
-                  <p className="mt-1 text-xs text-muted">
-                    Verify or unverify this school.
-                  </p>
-                </div>
-
-                <input
-                  type="checkbox"
-                  {...register("is_verified")}
-                  className="h-5 w-5 cursor-pointer accent-primary"
-                />
-              </label>
 
               {/* Modal Actions */}
               <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-2 sm:flex-row sm:justify-end">
