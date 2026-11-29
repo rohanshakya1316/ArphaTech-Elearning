@@ -17,13 +17,20 @@ const ResetPasswordForm = () => {
     control,
     handleSubmit,
     reset,
-    getValues,
     formState: { errors },
   } = useForm();
 
   const router = useRouter();
 
   const password = useWatch({ control, name: "new_password" });
+  const passwordRequirements = [
+    { passed: password?.length >= 8, message: "At least 8 characters" },
+    { passed: /[A-Z]/.test(password || ""), message: "One uppercase letter" },
+    { passed: /[a-z]/.test(password || ""), message: "One lowercase letter" },
+    { passed: /\d/.test(password || ""), message: "One number" },
+    { passed: /[@$!%*?&]/.test(password || ""), message: "One special symbol: @ $ ! % * ? &" },
+    { passed: /^[A-Za-z\d@$!%*?&]*$/.test(password || ""), message: "Use only letters, numbers, and @ $ ! % * ? &" },
+  ].filter((requirement) => !requirement.passed);
 
   const resetToken = getCookie("passwordResetToken");
 
@@ -79,6 +86,8 @@ const ResetPasswordForm = () => {
                 />
 
                 <PasswordInput
+                  id="new_password"
+                  aria-describedby={password && passwordRequirements.length > 0 ? "password-requirements" : undefined}
                   {...register("new_password", {
                     required: "Password is required",
                     pattern: {
@@ -89,10 +98,16 @@ const ResetPasswordForm = () => {
                   })}
                 />
               </div>
-              <div className={"mt-1 text-sm w-2xs text-red-500"}>
-                Password must be at least 8 chars one special symbol, uppercase,
-                lowercase & number
-              </div>
+              {password && passwordRequirements.length > 0 && (
+                <ul id="password-requirements" aria-live="polite" className="mt-2 list-disc space-y-1 pl-5 text-sm text-red-500">
+                  {passwordRequirements.map(({ message }) => (
+                    <li key={message}>{message}</li>
+                  ))}
+                </ul>
+              )}
+              {errors.new_password?.type === "required" && (
+                <p className="mt-1 text-sm text-red-500">{errors.new_password.message}</p>
+              )}
             </div>
 
             {/* Confirm */}
@@ -111,12 +126,12 @@ const ResetPasswordForm = () => {
                 />
 
                 <PasswordInput
+                  id="new_password_confirm"
                   placeholder="Enter Confirm Password"
                   {...register("new_password_confirm", {
                     required: "Password is required",
-                    validate: (value) => {
-                      value === password || "Password does not match.";
-                    },
+                    validate: (value) =>
+                      value === password || "Password does not match.",
                   })}
                 />
                 <p className="text-xs m-2 text-red-600">

@@ -1,6 +1,7 @@
 import { logout as logoutAPI } from "@/api/auth";
 import { AUTH_EVENTS, broadcastAuthEvent } from "@/helpers/authChannel";
 import { create } from "zustand";
+import { getCookie } from "@/helpers/cookie";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 export const AUTH_STATES = {
@@ -35,6 +36,8 @@ export const useAuthStore = create(
 
       accessToken: null,
       refreshToken: null,
+      sessionId: null,
+      isLoggingOut: false,
 
       user: null,
       profileCompleted: false,
@@ -56,6 +59,7 @@ export const useAuthStore = create(
           const newState = {
             ...state,
             signupToken,
+            sessionId: null,
             otpVerified: false,
             user,
             accessToken: null,
@@ -99,13 +103,19 @@ export const useAuthStore = create(
 
       // Complete registration
       setAuthenticated: (data) => {
+        const accessToken = data.access || data.accessToken;
+        const refreshToken = data.refresh || data.refreshToken;
+        if (!accessToken || !refreshToken || !data.user) {
+          throw new Error("Invalid authentication response. Please try logging in again.");
+        }
         set((state) => {
           const newState = {
             ...state,
-            accessToken: data.access || data.accessToken || state.accessToken,
-            refreshToken:
-              data.refresh || data.refreshToken || state.refreshToken,
-            user: data.user || data,
+            accessToken,
+            sessionId: crypto.randomUUID(),
+            isLoggingOut: false,
+            refreshToken,
+            user: data.user,
             profileCompleted: true,
             signupToken: null,
             otpVerified: false,
@@ -128,13 +138,16 @@ export const useAuthStore = create(
           otpVerified: false,
           accessToken: null,
           refreshToken: null,
+          sessionId: null,
+          isLoggingOut: false,
           user: null,
           profileCompleted: false,
           authState: AUTH_STATES.GUEST,
         }),
 
       logout: async () => {
-        const { refreshToken } = get();
+        const { refreshToken, sessionId } = get();
+        set({ isLoggingOut: true });
 
         let message = "Logged out successfully.";
 
@@ -151,10 +164,11 @@ export const useAuthStore = create(
           message = null;
         } finally {
           // Clear current tab
-          get().clearAuth();
-
-          // Notify other tabs
-          broadcastAuthEvent(AUTH_EVENTS.LOGOUT);
+          if (get().sessionId === sessionId) {
+            get().clearAuth();
+            // Notify other tabs
+            broadcastAuthEvent(AUTH_EVENTS.LOGOUT);
+          }
         }
 
         return message;
@@ -173,6 +187,7 @@ export const useAuthStore = create(
 
         accessToken: state.accessToken,
         refreshToken: state.refreshToken,
+        sessionId: state.sessionId,
 
         user: state.user,
         profileCompleted: state.profileCompleted,
@@ -181,6 +196,10 @@ export const useAuthStore = create(
       }),
 
       onRehydrateStorage: () => (state) => {
+        if (state) {
+          state.signupToken = typeof document !== "undefined" ? getCookie("signUpToken") : null;
+          state.authState = getAuthState(state);
+        }
         state?.setHasHydrated(true);
       },
     },

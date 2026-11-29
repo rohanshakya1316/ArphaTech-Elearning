@@ -105,10 +105,10 @@ const getSchoolList = async ({
 } = {}) => {
   return await axios.get(`${config.apiUrl}/api/v1/academics/schools/`, {
     params: {
-      page: page,
+      page,
       search: search || undefined,
       school_type: school_type || undefined,
-      is_verified: is_verified || undefined,
+      is_verified: is_verified === "" ? undefined : is_verified,
     },
   });
 };

@@ -6,10 +6,11 @@ import { Search, Eye, FileCheck, Loader2 } from "lucide-react";
 import { getAllUsersByAdmin } from "@/api/auth";
 import { TEACHER_ROLE } from "@/constants/roles";
 import Pagination from "@/components/Pagination";
+import { toast } from "react-toastify";
 import { VERIFY_TEACHER_ROUTE } from "@/constants/routes";
 
 const VerifyTeacherPage = () => {
-  const PAGE_SIZE = 20;
+  const PAGE_SIZE = 10;
 
   const [totalCount, setTotalCount] = useState(0);
   const [teachers, setTeachers] = useState([]);

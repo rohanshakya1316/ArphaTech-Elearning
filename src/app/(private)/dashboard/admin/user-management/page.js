@@ -27,7 +27,7 @@ import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
 const UserManagementPage = () => {
-  const PAGE_SIZE = 20;
+  const PAGE_SIZE = 10;
 
   const [users, setUsers] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -219,7 +219,10 @@ const UserManagementPage = () => {
             {/* Role Filter */}
             <select
               value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
+              onChange={(e) => {
+                setRoleFilter(e.target.value);
+                setCurrentPage(1);
+              }}
               className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none focus:border-primary"
             >
               {USER_ROLES.map((role) => (

@@ -3,76 +3,95 @@ import { AUTH_EVENTS, broadcastAuthEvent } from "@/helpers/authChannel";
 import { useAuthStore } from "@/stores/authStore";
 import axios from "axios";
 
-const api = axios.create({
-  baseURL: config.apiUrl,
-});
+const api = axios.create({ baseURL: config.apiUrl });
+const refreshApi = axios.create({ baseURL: config.apiUrl });
+let pendingRefresh = null;
 
-// Separate instance for refreshing tokens
-const refreshApi = axios.create({
-  baseURL: config.apiUrl,
-});
+const isCurrentSession = (request) => {
+  const state = useAuthStore.getState();
+  return (!state.isLoggingOut || request._logout) && request._authSession === state.sessionId;
+};
 
-// Attach access token
-api.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().accessToken;
+const clearRejectedSession = (request) => {
+  if (!isCurrentSession(request)) return;
+  useAuthStore.getState().clearAuth();
+  broadcastAuthEvent(AUTH_EVENTS.LOGOUT);
+};
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+api.interceptors.request.use((request) => {
+  const state = useAuthStore.getState();
+  // Preserve the originating session when retrying a request.
+  if (request._retry && !isCurrentSession(request)) {
+    throw new axios.CanceledError("Authentication session changed.");
   }
-
-  return config;
+  request._authSession = state.sessionId;
+  request._accessToken = state.accessToken;
+  if (request._logout) {
+    // A retry must revoke the latest refresh token after rotation.
+    request.data = JSON.stringify({ refresh: state.refreshToken });
+  }
+  if (state.accessToken) {
+    request.headers.Authorization = `Bearer ${state.accessToken}`;
+  } else {
+    delete request.headers.Authorization;
+  }
+  return request;
 });
 
-// Automatically refresh expired access tokens
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config;
-
-    if (
-      error.response?.status === 401 &&
-      !originalRequest._retry
-    ) {
-      originalRequest._retry = true;
-
-      const refreshToken = useAuthStore.getState().refreshToken;
-
-      if (!refreshToken) {
-        return Promise.reject(error);
-      }
-
-      try {
-        const response = await refreshApi.post(
-          "/api/v1/auth/token/refresh/",
-          { refresh: refreshToken }
-        );
-
-        const { access, refresh } = response.data;
-
-        // Update Zustand
-        useAuthStore.setState({
-          accessToken: access,
-          ...(refresh ? { refreshToken: refresh } : {}),
-        });
-
-        // Retry original request
-        originalRequest.headers.Authorization = `Bearer ${access}`;
-
-        return api(originalRequest);
-
-      } catch (refreshError) {
-        // Refresh failed: clear authentication locally and in every other tab
-        // so no tab keeps showing a session that no longer exists.
-        useAuthStore.getState().clearAuth();
-
-        broadcastAuthEvent(AUTH_EVENTS.LOGOUT);
-
-        return Promise.reject(refreshError);
-      }
+    const request = error.config;
+    if (error.response?.status !== 401 || !request || !isCurrentSession(request)) {
+      throw error;
     }
 
-    return Promise.reject(error);
-  }
+    const state = useAuthStore.getState();
+    if (request._retry || !state.refreshToken) {
+      clearRejectedSession(request);
+      throw error;
+    }
+    request._retry = true;
+
+    // A different request may already have refreshed this access token.
+    if (state.accessToken && state.accessToken !== request._accessToken) {
+      return api(request);
+    }
+
+    const refreshToken = state.refreshToken;
+    const sessionId = state.sessionId;
+    if (!pendingRefresh || pendingRefresh.sessionId !== sessionId || pendingRefresh.token !== refreshToken) {
+      const attempt = { sessionId, token: refreshToken };
+      attempt.promise = (async () => {
+        try {
+          const { data } = await refreshApi.post("/api/v1/auth/token/refresh/", { refresh: refreshToken });
+          if (!isCurrentSession(request) || useAuthStore.getState().refreshToken !== refreshToken) {
+            throw new axios.CanceledError("Authentication session changed.");
+          }
+          if (!data.access) throw new Error("Refresh response did not contain an access token.");
+          useAuthStore.setState({
+            accessToken: data.access,
+            ...(data.refresh ? { refreshToken: data.refresh } : {}),
+          });
+        } catch (refreshError) {
+          // Network errors and server outages must not destroy a valid session.
+          if ([400, 401, 403].includes(refreshError.response?.status)) {
+            clearRejectedSession(request);
+          }
+          throw refreshError;
+        } finally {
+          if (pendingRefresh === attempt) pendingRefresh = null;
+        }
+      })();
+      pendingRefresh = attempt;
+    }
+
+    await pendingRefresh.promise;
+    if (!isCurrentSession(request)) {
+      throw new axios.CanceledError("Authentication session changed.");
+    }
+    return api(request);
+  },
 );
 
 export default api;

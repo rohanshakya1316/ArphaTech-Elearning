@@ -11,6 +11,7 @@ import {
   REGISTER_STUDENT_ROUTE,
   REGISTER_TEACHER_ROUTE,
 } from "@/constants/routes";
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 import { setCookie } from "@/helpers/cookie";
 import { useAuthStore } from "@/stores/authStore";
 import { GraduationCap, UserRound } from "lucide-react";
@@ -25,6 +26,7 @@ const SignupPage = () => {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [signupRequest, setSignupRequest] = useState(null);
   const [purpose, setPurpose] = useState(SIGNUP);
 
   const router = useRouter();
@@ -60,6 +62,7 @@ const SignupPage = () => {
   const submitForm = (data) => {
     setLoading(true);
     setPhoneNumber(data?.phone_number);
+    setSignupRequest({ phone_number: data.phone_number, role: data.role });
 
     sendOTP({
       phone_number: data.phone_number,
@@ -73,18 +76,7 @@ const SignupPage = () => {
         }
       })
       .catch((error) => {
-        const errorData = error.response?.data?.phone_number;
-
-        if (Array.isArray(errorData)) {
-          // Phone number validation error
-          toast.error(errorData[0]);
-        } else if (typeof errorData === "string") {
-          // Custom OTP error
-          toast.error(errorData);
-        } else {
-          // Fallback error
-          toast.error("Something went wrong. Please try again.");
-        }
+        toast.error(getApiErrorMessage(error));
       })
 
       .finally(() => setLoading(false));
@@ -103,9 +95,12 @@ const SignupPage = () => {
   };
 
   const handleOnSuccessOTP = (data) => {
-    console.log("From Sign Up:", data);
+    if (!data.signup_token || ![STUDENT_ROLE, TEACHER_ROLE].includes(data.user?.role)) {
+      toast.error("Invalid signup response. Please request another code.");
+      return;
+    }
+    setCookie("signUpToken", data.signup_token, 5);
     setSignupData({ signupToken: data.signup_token, user: data.user });
-    setCookie("signUpToken", data?.signup_token, 5);
     verifyOTPState();
 
     if (data?.action === RESUME_SIGNUP || data?.action === SIGNUP) {
@@ -130,7 +125,15 @@ const SignupPage = () => {
           onClick={() => setOpen(false)}
         >
           <div onClick={(e) => e.stopPropagation()}>
-            <VerifyOTP verifyData={verifyData} onSuccess={handleOnSuccessOTP} />
+            <VerifyOTP
+              verifyData={verifyData}
+              onSuccess={handleOnSuccessOTP}
+              onResend={async () => {
+                const response = await sendOTP(signupRequest);
+                setPurpose(response.data.action);
+                return response;
+              }}
+            />
           </div>
         </div>
       )}
@@ -220,7 +223,10 @@ const SignupPage = () => {
 
             {/* User Roles */}
             <div>
-              <input type="hidden" {...register("role")} />
+              <input type="hidden" {...register("role", {
+                required: "Please select Student or Teacher.",
+                validate: (value) => [STUDENT_ROLE, TEACHER_ROLE].includes(value) || "Please select a valid role.",
+              })} />
               <h3 className="text-xl font-semibold text-center mb-4">
                 Select your role as a user
               </h3>
