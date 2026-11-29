@@ -23,7 +23,7 @@ const VerifyOTP = ({ verifyData, onSuccess }) => {
 
   const handleChange = (element, index) => {
     // Only allow numbers
-    if (isNaN(element.value)) return;
+    if (!/^\d?$/.test(element.value)) return;
 
     const newOtp = [...otp];
     newOtp[index] = element.value;
@@ -38,6 +38,22 @@ const VerifyOTP = ({ verifyData, onSuccess }) => {
     if (element.value !== "" && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
+  };
+
+  const handlePaste = (event, index) => {
+    event.preventDefault();
+    const digits = event.clipboardData.getData("text").replace(/\s/g, "");
+    if (!/^\d+$/.test(digits)) return;
+
+    const startIndex = digits.length >= 6 ? 0 : index;
+    const pastedDigits = digits.slice(0, 6 - startIndex).split("");
+    const newOtp = [...otp];
+    pastedDigits.forEach((digit, offset) => {
+      newOtp[startIndex + offset] = digit;
+    });
+    setOtp(newOtp);
+    setValue("otp", newOtp.join(""), { shouldValidate: true });
+    inputRefs.current[Math.min(startIndex + pastedDigits.length, 5)]?.focus();
   };
 
   const handleKeyDown = (e, index) => {
@@ -124,10 +140,12 @@ const VerifyOTP = ({ verifyData, onSuccess }) => {
               <input
                 type="text"
                 inputMode="numeric"
+                aria-label={`OTP digit ${index + 1}`}
                 maxLength={1}
                 className="w-6 h-6 md:w-10 md:h-10 text-center text-sm md:text-md font-medium bg-white border border-gray-300 rounded-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-hover"
                 value={value}
                 onChange={(e) => handleChange(e.target, index)}
+                onPaste={(e) => handlePaste(e, index)}
                 onKeyDown={(e) => handleKeyDown(e, index)}
                 ref={(ref) => (inputRefs.current[index] = ref)}
               />
