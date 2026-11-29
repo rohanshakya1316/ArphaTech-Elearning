@@ -6,7 +6,7 @@ import ComboBox from "@/components/ComboBox";
 import PasswordInput from "@/components/PasswordInput";
 import Spinner from "@/components/Spinner";
 import { emailRegex, passwordRegex } from "@/constants/regex";
-import { REGISTER_ROUTE, STUDENT_DASHBOARD_ROUTE } from "@/constants/routes";
+import { REGISTER_ROUTE } from "@/constants/routes";
 import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 import { checkSignupSessionValidity } from "@/helpers/checkSignupSessionValidity";
 import { useAuthStore } from "@/stores/authStore";
@@ -44,7 +44,6 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
       if (!institutes) return;
       try {
         const response = await getSchoolDetails(selectedSchoolFromForm);
-        console.log(response);
         setValue("address", response.data.address, { shouldValidate: true });
         setValue("school_type", response.data.school_type, {
           shouldValidate: true,
@@ -127,7 +126,7 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
 
         {/* Form */}
         <form onSubmit={handleSubmit(submitForm)} className="mt-8 space-y-5">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm: gap-x-4 md:grid-cols-4 md:gap-x-4 lg:grid-cols-6 lg:gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* Full Name  */}
             <div className="col-span-full">
               <label
@@ -189,7 +188,7 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
             {/* School or College Name */}
             <div className="col-span-full">
               <label
-                htmlFor="school_name"
+                htmlFor="schoolId"
                 className="block text-sm font-medium text-heading mb-2"
               >
                 School or College Name
@@ -217,10 +216,81 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
               )}
             </div>
 
-            {/* Class Level */}
-            <div className="md:col-span-2 lg:col-span-3">
+            {/* School Type */}
+            <div
+              className={`min-w-0 ${
+                isExistingSchool ? "cursor-not-allowed" : ""
+              }`}
+            >
               <label
-                htmlFor="class_level_name"
+                htmlFor="schoolTypeId"
+                className="mb-2 block text-sm font-medium text-heading"
+              >
+                School Type
+              </label>
+
+              <div
+                className={
+                  isExistingSchool
+                    ? "pointer-events-none cursor-not-allowed bg-slate-100 text-slate-400"
+                    : ""
+                }
+              >
+                <ComboBox
+                  register={register}
+                  setValue={setValue}
+                  control={control}
+                  options={[
+                    { id: 1, name: "School" },
+                    { id: 2, name: "College" },
+                    { id: 3, name: "University" },
+                  ]}
+                  disabled={isExistingSchool}
+                  nameField="school_type"
+                  idField="schoolTypeId"
+                  mode="dropdown"
+                  placeholder="Select category"
+                  validationRules={{ required: "School type is required" }}
+                />
+              </div>
+
+              {errors.school_type && (
+                <p className="mt-1 text-sm text-red-500">
+                  {errors.school_type.message}
+                </p>
+              )}
+            </div>
+
+            {/* Address */}
+            <div className="min-w-0">
+              <label
+                htmlFor="address"
+                className="block text-sm font-medium text-heading mb-2"
+              >
+                Address
+              </label>
+
+              <input
+                type="text"
+                id="address"
+                placeholder="Address"
+                className={`w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition-all duration-300 ${
+                  isExistingSchool
+                    ? "cursor-not-allowed bg-slate-100 text-slate-400"
+                    : "bg-white"
+                }
+            focus:border-primary focus:ring-4 focus:ring-primary/20`}
+                required
+                readOnly={isExistingSchool}
+                autoComplete="off"
+                {...register("address")}
+              />
+            </div>
+
+            {/* Class Level */}
+            <div className="min-w-0">
+              <label
+                htmlFor="class_level"
                 className="block text-sm font-medium text-heading mb-2"
               >
                 Class Level
@@ -245,9 +315,9 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
             </div>
 
             {/* Faculty / Major */}
-            <div className="md:col-span-2 lg:col-span-3">
+            <div className="min-w-0">
               <label
-                htmlFor="facultyName"
+                htmlFor="faculty"
                 className="block text-sm font-medium text-heading mb-2"
               >
                 Faculty / Major
@@ -261,7 +331,6 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
                 nameField="facultyName"
                 idField="faculty"
                 placeholder="Select or type your faculty / major"
-                required={require}
                 validationRules={{ required: "Faculty is required" }}
               />
               {errors.facultyName && (
@@ -271,78 +340,8 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
               )}
             </div>
 
-            {/* Address */}
-            <div className="md:col-span-2 lg:col-span-3">
-              <label
-                htmlFor="address"
-                className="block text-sm font-medium text-heading mb-2"
-              >
-                Address
-              </label>
-
-              <input
-                type="text"
-                id="address"
-                placeholder="Address"
-                className={`w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition-all duration-300 ${
-                  isExistingSchool
-                    ? "cursor-not-allowed bg-slate-100 text-slate-400"
-                    : "bg-white"
-                }
-            focus:border-primary focus:ring-4 focus:ring-primary/20`}
-                required
-                disabled={isExistingSchool}
-                autoComplete="off"
-                {...register("address")}
-              />
-            </div>
-
-            {/* School Type */}
-            <div
-              className={`md:col-span-2 lg:col-span-3 ${
-                isExistingSchool ? "cursor-not-allowed" : ""
-              }`}
-            >
-              <label
-                htmlFor="school_type"
-                className="mb-2 block text-sm font-medium text-heading"
-              >
-                School Type
-              </label>
-
-              <div
-                className={
-                  isExistingSchool
-                    ? "pointer-events-none cursor-not-allowed bg-slate-100 text-slate-400"
-                    : ""
-                }
-              >
-                <ComboBox
-                  register={register}
-                  setValue={setValue}
-                  control={control}
-                  options={[
-                    { id: 1, name: "School" },
-                    { id: 2, name: "College" },
-                    { id: 3, name: "University" },
-                  ]}
-                  nameField="school_type"
-                  idField="schoolTypeId"
-                  mode="dropdown"
-                  placeholder="Select category"
-                  validationRules={{ required: "School type is required" }}
-                />
-              </div>
-
-              {errors.school_type && (
-                <p className="mt-1 text-sm text-red-500">
-                  {errors.school_type.message}
-                </p>
-              )}
-            </div>
-
             {/* Password */}
-            <div className="md:col-span-2 lg:col-span-3">
+            <div className="min-w-0">
               <label
                 htmlFor="password"
                 className="block text-sm font-medium text-heading mb-2"
@@ -369,7 +368,7 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
             </div>
 
             {/* Confirm Password */}
-            <div className="md:col-span-2 lg:col-span-3">
+            <div className="min-w-0">
               <label
                 htmlFor="password_confirm"
                 className="block text-sm font-medium text-heading mb-2"

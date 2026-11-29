@@ -16,6 +16,7 @@ const ComboBox = ({
   labelKey = "name", // allows flexibility if your API uses different keys
   valueKey = "id",
   mode = "combo",
+  disabled = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
@@ -130,6 +131,7 @@ const ComboBox = ({
           type="text"
           id={idField}
           autoComplete="off"
+          disabled={disabled}
           readOnly={!isSearchable}
           placeholder={placeholder}
           className={`w-full rounded-xl border border-slate-300 bg-white px-4 py-3 pr-10 outline-none transition-all duration-300 focus:border-primary focus:ring-4 focus:ring-primary/20 ${!isSearchable ? "cursor-pointer" : ""}`}
@@ -144,6 +146,8 @@ const ComboBox = ({
 
         <button
           type="button"
+          disabled={disabled}
+          aria-label={`Toggle ${nameField} options`}
           onClick={() => setIsOpen((prev) => !prev)}
           className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"
         >
@@ -155,7 +159,7 @@ const ComboBox = ({
       </div>
 
       {/* Dropdown */}
-      {isOpen && (
+      {isOpen && !disabled && (
         <div className="absolute z-50 mt-2 max-h-60 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
           {filteredOptions.length > 0 ? (
             filteredOptions.map((option, index) => {
