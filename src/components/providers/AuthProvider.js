@@ -3,25 +3,9 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
-import {
-  LOGIN_ROUTE,
-  STUDENT_DASHBOARD_ROUTE,
-  TEACHER_DASHBOARD_ROUTE,
-} from "@/constants/routes";
-import { STUDENT_ROLE, TEACHER_ROLE } from "@/constants/roles";
+import { LOGIN_ROUTE } from "@/constants/routes";
+import { getAuthRedirect } from "@/helpers/authRedirect";
 import { AUTH_CHANNEL_NAME, AUTH_EVENTS } from "@/helpers/authChannel";
-
-const getDashboardRoute = (user) => {
-  if (user?.role === STUDENT_ROLE) {
-    return STUDENT_DASHBOARD_ROUTE;
-  }
-
-  if (user?.role === TEACHER_ROLE) {
-    return TEACHER_DASHBOARD_ROUTE;
-  }
-
-  return LOGIN_ROUTE;
-};
 
 export default function AuthProvider({ children }) {
   const router = useRouter();
@@ -39,13 +23,13 @@ export default function AuthProvider({ children }) {
           // Synchronize Zustand with the latest persisted state
           await useAuthStore.persist.rehydrate();
 
-          const { accessToken, profileCompleted, user } =
+          const { accessToken, profileCompleted, user, authState } =
             useAuthStore.getState();
 
           if (accessToken && profileCompleted) {
-            const dashboardRoute = getDashboardRoute(user);
+            const dashboardRoute = getAuthRedirect({ authState, userRole: user?.role, pathname: LOGIN_ROUTE });
 
-            router.replace(dashboardRoute);
+            if (dashboardRoute) router.replace(dashboardRoute);
             router.refresh();
           }
 

@@ -4,6 +4,7 @@ import ComboBox from "@/components/ComboBox";
 import PasswordInput from "@/components/PasswordInput";
 import Spinner from "@/components/Spinner";
 import { emailRegex, passwordRegex } from "@/constants/regex";
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 import { checkSignupSessionValidity } from "@/helpers/checkSignupSessionValidity";
 import { useInitialData } from "@/hooks/useInitialData";
 import { useAuthStore } from "@/stores/authStore";
@@ -13,6 +14,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
+
+import { REGISTER_ROUTE } from "@/constants/routes";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".pdf"];
@@ -95,12 +98,13 @@ const RegisterTeacher = () => {
   };
 
   const submitForm = (data) => {
-    setSubmitting(true);
     if (!checkSignupSessionValidity()) {
+      useAuthStore.getState().clearAuth();
       router.replace(REGISTER_ROUTE);
       toast.info("Signup Session Expired. Please try again!");
       return;
     }
+    setSubmitting(true);
     const input = prepareData(data);
 
     completeTeacherSignup(input)
@@ -116,7 +120,7 @@ const RegisterTeacher = () => {
         });
       })
       .catch((error) => {
-        toast.error(error.response?.data || "Something went wrong");
+        toast.error(getApiErrorMessage(error));
         console.log(error);
       })
       .finally(() => setSubmitting(false));

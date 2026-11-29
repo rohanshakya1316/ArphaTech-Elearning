@@ -1,18 +1,20 @@
 "use client";
 
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 import { resendOTPCode, verifyOTP } from "@/api/auth";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 
-const VerifyOTP = ({ verifyData, onSuccess }) => {
+const VerifyOTP = ({ verifyData, onSuccess, onResend }) => {
+  const [resending, setResending] = useState(false);
   const [otp, setOtp] = useState(new Array(6).fill(""));
 
   const {
     register,
     handleSubmit,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
       otp: "",
@@ -63,48 +65,32 @@ const VerifyOTP = ({ verifyData, onSuccess }) => {
     }
   };
 
-  const submitOTP = (data) => {
-    const payload = {
-      ...verifyData,
-      otp: data.otp,
-    };
-
-    console.log("OTP Payload:", payload);
-
-    verifyOTP(payload)
-      .then((response) => {
-        console.log("OTP verified:", response);
-
-        onSuccess(response.data);
-      })
-      .catch((e) => {
-        console.log("OTP verification failed:", e);
-        toast.error(e.response?.data?.error);
-      });
+  const submitOTP = async (data) => {
+    try {
+      const response = await verifyOTP({ ...verifyData, otp: data.otp });
+      onSuccess(response.data);
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Unable to verify the code. Please try again."));
+    }
   };
 
-  const resendOTP = () => {
-    resendOTPCode({ phone_number: verifyData.phone_number })
-      .then((response) => {
-        console.log(response);
-      })
-      .catch((error) => {
-        console.log(error.response);
-      });
+  const resendOTP = async () => {
+    if (resending || isSubmitting) return;
+    setResending(true);
+    try {
+      const response = onResend
+        ? await onResend()
+        : await resendOTPCode({ phone_number: verifyData.phone_number });
+      setOtp(new Array(6).fill(""));
+      setValue("otp", "");
+      inputRefs.current[0]?.focus();
+      toast.success(response.data?.message || "Code sent successfully.");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Unable to resend the code. Please try again."));
+    } finally {
+      setResending(false);
+    }
   };
-
-  // * Old function
-  //   const resendOTP = () => {
-  //     const phoneNumber = localStorage.getItem("phoneNumber");
-  //     console.log(phoneNumber);
-  //     resendOTPCode({ phone_number: phoneNumber })
-  //       .then((response) => {
-  //         console.log(response);
-  //       })
-  //       .catch((error) => {
-  //         console.log(error.response);
-  //       });
-  //   };
 
   return (
     <div className="bg-white shadow-2xl p-8 w-full max-w-sm md:max-w-md rounded-sm">
@@ -115,6 +101,7 @@ const VerifyOTP = ({ verifyData, onSuccess }) => {
         <button
           type="button"
           onClick={resendOTP}
+          disabled={resending || isSubmitting}
           className="px-4 ml-4 py-2 text-md md:text-lg text-primary transition-colors hover:text-white hover:bg-primary rounded-xl"
         >
           Resend code
@@ -138,6 +125,7 @@ const VerifyOTP = ({ verifyData, onSuccess }) => {
           {otp.map((value, index) => (
             <React.Fragment key={index}>
               <input
+                disabled={resending || isSubmitting}
                 type="text"
                 inputMode="numeric"
                 aria-label={`OTP digit ${index + 1}`}
@@ -175,6 +163,7 @@ const VerifyOTP = ({ verifyData, onSuccess }) => {
         <div className="flex justify-center">
           <button
             type="submit"
+            disabled={resending || isSubmitting}
             className="bg-primary text-white text-sm md:text-lg font-medium px-8 py-2 rounded-lg shadow-md hover:bg-primary-hover transition-colors"
           >
             Verify OTP

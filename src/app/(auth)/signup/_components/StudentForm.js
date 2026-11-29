@@ -7,6 +7,7 @@ import PasswordInput from "@/components/PasswordInput";
 import Spinner from "@/components/Spinner";
 import { emailRegex, passwordRegex } from "@/constants/regex";
 import { REGISTER_ROUTE, STUDENT_DASHBOARD_ROUTE } from "@/constants/routes";
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 import { checkSignupSessionValidity } from "@/helpers/checkSignupSessionValidity";
 import { useAuthStore } from "@/stores/authStore";
 import { ArrowRight } from "lucide-react";
@@ -56,14 +57,13 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
   }, [selectedSchoolFromForm, setValue, institutes]);
 
   const prepareData = (data) => {
-    console.log("Form Ko data:", data);
     const formData = new FormData();
     formData.append("full_name", data.full_name);
     // Only send school when an existing institute is selected
     if (data.schoolId) {
       formData.append("school", data.schoolId);
     }
-    formData.append("school_name", data?.school_name || null);
+    formData.append("school_name", data?.school_name || "");
     formData.append("school_type", data.school_type.toLowerCase());
     formData.append("class_level", data.class_level);
     formData.append("faculty", data.faculty);
@@ -76,8 +76,8 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
   };
 
   const submitForm = (data) => {
-    setLoading(true);
     if (!checkSignupSessionValidity()) {
+      useAuthStore.getState().clearAuth();
       router.replace(REGISTER_ROUTE);
       toast.info("Signup Session Expired. Please try again!");
       return;
@@ -91,6 +91,7 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
       school_name: selectedInstitute?.name || data?.school_name || "",
     };
 
+    setLoading(true);
     const input = prepareData(payload);
 
     completeStudentSignup(input)
@@ -104,7 +105,7 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
         });
       })
       .catch((error) => {
-        toast.error(error?.response?.data);
+        toast.error(getApiErrorMessage(error));
         console.log(error);
       })
       .finally(() => setLoading(false));

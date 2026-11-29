@@ -1,6 +1,7 @@
 import { logout as logoutAPI } from "@/api/auth";
 import { AUTH_EVENTS, broadcastAuthEvent } from "@/helpers/authChannel";
 import { create } from "zustand";
+import { getCookie } from "@/helpers/cookie";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 export const AUTH_STATES = {
@@ -102,15 +103,19 @@ export const useAuthStore = create(
 
       // Complete registration
       setAuthenticated: (data) => {
+        const accessToken = data.access || data.accessToken;
+        const refreshToken = data.refresh || data.refreshToken;
+        if (!accessToken || !refreshToken || !data.user) {
+          throw new Error("Invalid authentication response. Please try logging in again.");
+        }
         set((state) => {
           const newState = {
             ...state,
-            accessToken: data.access || data.accessToken || state.accessToken,
+            accessToken,
             sessionId: crypto.randomUUID(),
             isLoggingOut: false,
-            refreshToken:
-              data.refresh || data.refreshToken || state.refreshToken,
-            user: data.user || data,
+            refreshToken,
+            user: data.user,
             profileCompleted: true,
             signupToken: null,
             otpVerified: false,
@@ -191,6 +196,10 @@ export const useAuthStore = create(
       }),
 
       onRehydrateStorage: () => (state) => {
+        if (state) {
+          state.signupToken = typeof document !== "undefined" ? getCookie("signUpToken") : null;
+          state.authState = getAuthState(state);
+        }
         state?.setHasHydrated(true);
       },
     },
