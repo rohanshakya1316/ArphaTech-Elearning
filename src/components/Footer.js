@@ -2,6 +2,7 @@
 
 import {
   ADMIN_DASHBOARD_ROUTE,
+  CHANGE_PASSWORD_ROUTE,
   DASHBOARD_ROUTE,
   FORGOT_PASSWORD_ROUTE,
   LOGIN_ROUTE,
@@ -111,6 +112,7 @@ const Footer = () => {
     FORGOT_PASSWORD_ROUTE,
     REGISTER_STUDENT_ROUTE,
     REGISTER_TEACHER_ROUTE,
+    CHANGE_PASSWORD_ROUTE,
   ];
 
   if (hideFooterRoutes.includes(pathname)) return null;

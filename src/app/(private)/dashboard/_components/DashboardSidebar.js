@@ -166,12 +166,10 @@ const DashboardSidebar = ({
         </nav>
 
         {/* Bottom section */}
-        <div
-          className="shrink-0 border-t border-slate-100 p-3 cursor-pointer"
-          onClick={() => router.replace(PROFILE_ROUTE)}
-        >
+        <div className="shrink-0 border-t border-slate-100 p-3">
           <div
-            className={`flex items-center gap-3 rounded-lg p-2 transition-all ${
+            onClick={() => router.replace(PROFILE_ROUTE)}
+            className={`flex items-center gap-3 rounded-lg p-2 transition-all cursor-pointer ${
               collapsed ? "flex-col justify-center" : ""
             }`}
           >

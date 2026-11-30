@@ -7,7 +7,6 @@ import {
   ClipboardCheck,
   ClipboardList,
   FileText,
-  FolderOpen,
   GraduationCap,
   LayoutDashboard,
   MessageSquare,
@@ -16,9 +15,12 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
+import { FaGraduationCap } from "react-icons/fa";
+import { MdFlightClass, MdOutlinePlayLesson, MdSubject } from "react-icons/md";
 import { ADMIN_ROLE, STUDENT_ROLE, TEACHER_ROLE } from "./roles";
 import {
   ADMIN_DASHBOARD_ROUTE,
+  CHANGE_PASSWORD_ROUTE,
   CHAPTER_MANAGEMENT_ROUTE,
   CLASSLEVEL_MANAGEMENT_ROUTE,
   FACULTY_MANAGEMENT_ROUTE,
@@ -31,14 +33,7 @@ import {
   USER_MANAGEMENT_ROUTE,
   VERIFY_TEACHER_ROUTE,
 } from "./routes";
-import {
-  MdClass,
-  MdFlightClass,
-  MdOutlinePlayLesson,
-  MdSubject,
-} from "react-icons/md";
-import { GrChapterPrevious } from "react-icons/gr";
-import { FaGraduationCap } from "react-icons/fa";
+import { TbLockPassword } from "react-icons/tb";
 
 export const roleLabels = {
   [STUDENT_ROLE]: "Student Portal",
@@ -108,6 +103,11 @@ export const dashboardNavigation = {
           icon: UserRound,
         },
         {
+          label: "Security",
+          href: CHANGE_PASSWORD_ROUTE,
+          icon: TbLockPassword,
+        },
+        {
           label: "Settings",
           href: "/student/settings",
           icon: Settings,
@@ -164,6 +164,11 @@ export const dashboardNavigation = {
           label: "My Profile",
           href: PROFILE_ROUTE,
           icon: UserRound,
+        },
+        {
+          label: "Security",
+          href: CHANGE_PASSWORD_ROUTE,
+          icon: TbLockPassword,
         },
         {
           label: "Settings",
@@ -262,6 +267,11 @@ export const dashboardNavigation = {
           label: "My Profile",
           href: PROFILE_ROUTE,
           icon: UserRound,
+        },
+        {
+          label: "Security",
+          href: CHANGE_PASSWORD_ROUTE,
+          icon: TbLockPassword,
         },
         {
           label: "Settings",

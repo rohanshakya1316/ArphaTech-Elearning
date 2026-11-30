@@ -1,3 +1,5 @@
-export default function DashboardRootLayout({ children }) {
+const DashboardRootLayout = ({ children }) => {
   return children;
-}
+};
+
+export default DashboardRootLayout;
