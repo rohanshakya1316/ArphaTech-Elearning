@@ -50,7 +50,6 @@ const forgotPassword = async (data) => {
 };
 
 // * Payload different for reset password but the endpoint is same as of forgotPassword
-// ? This end point is used to reset password for authenticated users too.
 const resetPassword = async (data) => {
   const resetPasswordToken = localStorage.getItem("resetPasswordToken");
   return await axios.post(
@@ -60,6 +59,11 @@ const resetPassword = async (data) => {
       headers: { Authorization: `Bearer ${resetPasswordToken}` },
     },
   );
+};
+
+// ? This end point is used to reset password for authenticated users too.
+const changePassword = async (data) => {
+  return await api.post(`${config.apiUrl}/api/v1/auth/password/reset/`, data);
 };
 
 const confirmResetPassword = async (data) => {
@@ -84,9 +88,13 @@ const updateStudentProfile = async (data) => {
 };
 
 const logout = async (refreshToken) => {
-  return await api.post(`${config.apiUrl}/api/v1/auth/logout/`, {
-    refresh: refreshToken,
-  }, { _logout: true });
+  return await api.post(
+    `${config.apiUrl}/api/v1/auth/logout/`,
+    {
+      refresh: refreshToken,
+    },
+    { _logout: true },
+  );
 };
 
 // * Admin Only endpoints
@@ -142,6 +150,7 @@ export {
   completeStudentSignup,
   forgotPassword,
   resetPassword,
+  changePassword,
   confirmResetPassword,
   updateStudentProfile,
   updateTeacherProfile,
