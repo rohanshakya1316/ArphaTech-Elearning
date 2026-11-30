@@ -28,7 +28,7 @@ api.interceptors.request.use((request) => {
   request._accessToken = state.accessToken;
   if (request._logout) {
     // A retry must revoke the latest refresh token after rotation.
-    request.data = JSON.stringify({ refresh: state.refreshToken });
+    request.data = { refresh: state.refreshToken };
   }
   if (state.accessToken) {
     request.headers.Authorization = `Bearer ${state.accessToken}`;
