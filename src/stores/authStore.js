@@ -87,12 +87,16 @@ export const useAuthStore = create(
           };
         }),
 
-      // Update user information
+      // Update existing user information
       setUser: (user) =>
         set((state) => {
           const newState = {
             ...state,
             user,
+            profileCompleted:
+              typeof user?.profile_completed === "boolean"
+                ? user.profile_completed
+                : state.profileCompleted,
           };
 
           return {
@@ -106,7 +110,9 @@ export const useAuthStore = create(
         const accessToken = data.access || data.accessToken;
         const refreshToken = data.refresh || data.refreshToken;
         if (!accessToken || !refreshToken || !data.user) {
-          throw new Error("Invalid authentication response. Please try logging in again.");
+          throw new Error(
+            "Invalid authentication response. Please try logging in again.",
+          );
         }
         set((state) => {
           const newState = {
@@ -197,7 +203,8 @@ export const useAuthStore = create(
 
       onRehydrateStorage: () => (state) => {
         if (state) {
-          state.signupToken = typeof document !== "undefined" ? getCookie("signUpToken") : null;
+          state.signupToken =
+            typeof document !== "undefined" ? getCookie("signUpToken") : null;
           state.authState = getAuthState(state);
         }
         state?.setHasHydrated(true);

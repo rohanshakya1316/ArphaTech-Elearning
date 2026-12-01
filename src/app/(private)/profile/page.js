@@ -20,6 +20,7 @@ import {
   updateStudentProfile,
   updateTeacherProfile,
 } from "@/api/auth";
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 
 // Reusable input styling
 const inputStyles = `
@@ -52,7 +53,7 @@ const errorStyles = `
 const ProfilePage = () => {
   // Authenticated user
   const user = useAuthStore((state) => state.user);
-  const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
+  const setUser = useAuthStore((state) => state.setUser);
 
   // Component state
   const [loading, setLoading] = useState(false);
@@ -130,11 +131,9 @@ const ProfilePage = () => {
           formData.append("faculty", data.faculty_id);
         }
 
-        if (Array.isArray(data.subject_ids)) {
-          data.subject_ids.forEach((id) => {
-            formData.append("subjects", id);
-          });
-        }
+        data.subject_ids?.forEach((id) => {
+          formData.append("subjects", id);
+        });
       }
 
       // Student-specific fields
@@ -147,27 +146,26 @@ const ProfilePage = () => {
         formData.append("profile_image", data.profileImage);
       }
 
-      // Select the appropriate API
       const updateProfile = isTeacher
         ? updateTeacherProfile
         : updateStudentProfile;
 
-      await updateProfile(formData);
+      // Update profile
+      const updateResponse = await updateProfile(formData);
 
-      // Fetch updated user information
+      // Fetch latest user information
       const response = await getAuthUserDetails();
 
-      // Update Zustand authentication store
-      setAuthenticated(response.data);
+      // Update Zustand without modifying authentication tokens
+      setUser(response.data);
 
-      toast.success("Profile updated successfully!");
-    } catch (err) {
-      console.error("Profile update error:", err);
-
-      toast.error(
-        err?.response?.data?.detail ||
-          "Failed to update profile. Please try again.",
+      toast.success(
+        updateResponse.data?.message || "Profile updated successfully!",
       );
+    } catch (error) {
+      console.error("Profile update error:", error);
+
+      toast.error(getApiErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -348,6 +346,7 @@ const ProfilePage = () => {
                 type="tel"
                 autoComplete="tel"
                 placeholder="98XXXXXXXX"
+                maxLength={10}
                 className={inputStyles}
                 {...register("alternative_phone")}
               />

@@ -13,6 +13,7 @@ import {
   updateClassLevel,
 } from "@/api/academics";
 import { getFormattedDateforDisplay } from "@/helpers/getDateUtilities";
+import { useInitialData } from "@/hooks/useInitialData";
 
 const PAGE_SIZE = 10;
 
@@ -49,6 +50,8 @@ const getErrorMessage = (error) => {
 };
 
 const ClasslevelManagementPage = () => {
+  const { faculties } = useInitialData();
+
   // Class Level data
   const [classlevels, setClasslevels] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -447,6 +450,36 @@ const ClasslevelManagementPage = () => {
                 {errors.level_type && (
                   <p className="mt-1 text-xs text-error">
                     {errors.level_type.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Board / University Type */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-heading">
+                  Board / University Type<span className="text-error">*</span>
+                </label>
+
+                <select
+                  {...register("faculty", {
+                    required: "Please select a faculty type.",
+                  })}
+                  disabled={isEditing}
+                  placeholder="e.g. Bachelor, +2, SEE"
+                  className={`${isEditing ? "cursor-not-allowed" : ""} ${selectClass}`}
+                >
+                  <option value="">Select Faculty</option>
+
+                  {faculties.map((faculty) => (
+                    <option key={faculty.id} value={faculty.id}>
+                      {faculty.name}
+                    </option>
+                  ))}
+                </select>
+
+                {errors.faculty && (
+                  <p className="mt-1 text-xs text-error">
+                    {errors.faculty.message}
                   </p>
                 )}
               </div>
