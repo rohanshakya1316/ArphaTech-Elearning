@@ -61,7 +61,6 @@ const ProfilePage = () => {
   // Initial dropdown data
   const {
     subjects,
-    faculties,
     institutes,
     classLevels,
     loading: dataLoading,
@@ -94,7 +93,6 @@ const ProfilePage = () => {
         user?.profile?.school || user?.profile?.school_names?.[0]?.id || "",
 
       class_level_id: user?.profile?.class_level || "",
-      faculty_id: user?.profile?.faculty || "",
       subject_ids: user?.profile?.subjects || [],
     },
   });
@@ -429,34 +427,6 @@ const ProfilePage = () => {
 
                   {errors.subjects && (
                     <p className={errorStyles}>{errors.subjects.message}</p>
-                  )}
-                </div>
-
-                {/* Faculty / Major */}
-                <div className="min-w-0">
-                  <label htmlFor="faculty_major" className={labelStyles}>
-                    Faculty / Major
-                    <span className="ml-1 text-error">*</span>
-                  </label>
-
-                  <ComboBox
-                    control={control}
-                    setValue={setValue}
-                    register={register}
-                    options={faculties}
-                    mode="dropdown"
-                    nameField="faculty_major"
-                    idField="facultyId"
-                    placeholder="Select your faculty / major"
-                    validationRules={{
-                      required: "Faculty is required",
-                    }}
-                  />
-
-                  {errors.faculty_major && (
-                    <p className={errorStyles}>
-                      {errors.faculty_major.message}
-                    </p>
                   )}
                 </div>
               </>

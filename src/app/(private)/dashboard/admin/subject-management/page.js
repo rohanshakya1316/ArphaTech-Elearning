@@ -483,10 +483,10 @@ const SubjectManagementPage = () => {
                 )}
               </div>
 
-              {/* Faculty */}
+              {/*  Board / University */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-heading">
-                  Faculty <span className="text-error">*</span>
+                  Board / University <span className="text-error">*</span>
                 </label>
 
                 <select

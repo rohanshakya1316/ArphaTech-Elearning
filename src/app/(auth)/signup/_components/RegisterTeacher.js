@@ -49,7 +49,6 @@ const RegisterTeacher = () => {
 
   const {
     subjects,
-    faculties,
     institutes,
     loading: dataLoading,
     error,
@@ -82,7 +81,6 @@ const RegisterTeacher = () => {
     const formData = new FormData();
     formData.append("full_name", data.full_name);
     formData.append("email", data.email);
-    formData.append("faculty", data.facultyId);
     formData.append("schools", data.instituteId);
     formData.append("subjects", data.subjectId);
     formData.append("password", data.password);
@@ -228,6 +226,18 @@ const RegisterTeacher = () => {
                 control={control}
                 options={institutes}
                 mode="combo"
+                renderOption={(institute) => (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-700">
+                      {institute.name} - {institute.address}
+                    </span>
+                    {institute.is_verified && (
+                      <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                        {institute.is_verified_display}
+                      </span>
+                    )}
+                  </div>
+                )}
                 nameField="instituteName"
                 idField="instituteId"
                 placeholder="Select or type your institute"
@@ -241,7 +251,7 @@ const RegisterTeacher = () => {
             </div>
 
             {/* Subject */}
-            <div className="md:col-span-2 lg:col-span-3">
+            <div className="col-span-full">
               <label
                 htmlFor="subject"
                 className="block text-sm font-medium text-heading mb-2"
@@ -263,33 +273,6 @@ const RegisterTeacher = () => {
               {errors.subjects && (
                 <p className="mt-1 text-sm text-red-500">
                   {errors.subjects.message}
-                </p>
-              )}
-            </div>
-
-            {/* Faculty / Major */}
-            <div className="md:col-span-2 lg:col-span-3">
-              <label
-                htmlFor="faculty_major"
-                className="block text-sm font-medium text-heading mb-2"
-              >
-                Faculty / Major
-              </label>
-
-              <ComboBox
-                control={control}
-                setValue={setValue}
-                register={register}
-                options={faculties}
-                mode="dropdown"
-                nameField="faculty_major"
-                idField="facultyId"
-                placeholder="Select or type your faculty / major"
-                validationRules={{ required: "Faculty is required" }}
-              />
-              {errors.faculty_major && (
-                <p className="mt-1 text-sm text-red-500">
-                  {errors.faculty_major.message}
                 </p>
               )}
             </div>
