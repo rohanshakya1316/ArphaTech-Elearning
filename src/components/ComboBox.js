@@ -9,6 +9,7 @@ const ComboBox = ({
   setValue,
   register,
   options = [],
+  renderOption, // to display how to display options with custom css
   nameField, // e.g., "instituteName" or "facultyName"
   idField, // e.g., "instituteId" or "facultyId"
   placeholder = "Select or type...",
@@ -176,8 +177,13 @@ const ComboBox = ({
                     isHighlighted ? "bg-slate-100" : "hover:bg-slate-50"
                   }`}
                 >
-                  <span>{option[labelKey]}</span>
-                  {isSelected && <Check size={18} className="text-primary" />}
+                  {/* Render custom JSX if provided, otherwise fallback to labelKey */}
+                  <div className="flex-1">
+                    {renderOption ? renderOption(option) : option[labelKey]}
+                  </div>
+                  {isSelected && (
+                    <Check size={18} className="ml-2 shrink-0 text-primary" />
+                  )}
                 </button>
               );
             })

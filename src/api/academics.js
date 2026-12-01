@@ -43,12 +43,14 @@ const getClassLevelList = async ({
   page = 1,
   search = "",
   levelType = "",
+  board = "",
 } = {}) => {
   return await axios.get(`${config.apiUrl}/api/v1/academics/class-levels/`, {
     params: {
       page: page,
       search: search || undefined,
       level_type: levelType || undefined,
+      board: board || undefined,
     },
   });
 };

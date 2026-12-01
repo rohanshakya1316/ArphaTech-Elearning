@@ -1,6 +1,6 @@
 "use client";
 
-import { getSchoolDetails } from "@/api/academics";
+import { getClassLevelList, getSchoolDetails } from "@/api/academics";
 import { completeStudentSignup } from "@/api/auth";
 import ComboBox from "@/components/ComboBox";
 import PasswordInput from "@/components/PasswordInput";
@@ -12,7 +12,7 @@ import { checkSignupSessionValidity } from "@/helpers/checkSignupSessionValidity
 import { useAuthStore } from "@/stores/authStore";
 import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "react-toastify";
 
@@ -27,6 +27,18 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
     getValues,
     formState: { errors },
   } = useForm({ mode: "onChange" });
+
+  const [filteredClassLevels, setFilteredClassLevels] = useState([]);
+  const [classLevelLoading, setClassLevelLoading] = useState(false);
+
+  // Watch the selected faculty ID
+  const selectedFaculty = useWatch({
+    control,
+    name: "faculty",
+  });
+
+  // Keep track of the previous faculty to detect actual changes
+  const previousFaculty = useRef(selectedFaculty);
 
   const router = useRouter();
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
@@ -54,6 +66,62 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
     };
     getSelectedSchoolDetails();
   }, [selectedSchoolFromForm, setValue, institutes]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchClassLevels = async () => {
+      if (!selectedFaculty) {
+        setFilteredClassLevels([]);
+        return;
+      }
+
+      try {
+        setClassLevelLoading(true);
+
+        const response = await getClassLevelList({
+          board: selectedFaculty,
+        });
+
+        if (isMounted) {
+          // Adjust this according to your API response structure
+          setFilteredClassLevels(
+            response.results || response.data?.results || response.data || [],
+          );
+        }
+      } catch (error) {
+        if (isMounted) {
+          console.error("Failed to fetch class levels:", error);
+          setFilteredClassLevels([]);
+        }
+      } finally {
+        if (isMounted) {
+          setClassLevelLoading(false);
+        }
+      }
+    };
+
+    // Reset class level only when the selected faculty actually changes
+    if (previousFaculty.current !== selectedFaculty) {
+      setValue("class_level", null, {
+        shouldValidate: false,
+        shouldDirty: true,
+      });
+
+      setValue("class_level_name", "", {
+        shouldValidate: false,
+        shouldDirty: true,
+      });
+
+      previousFaculty.current = selectedFaculty;
+    }
+
+    fetchClassLevels();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedFaculty, setValue]);
 
   const prepareData = (data) => {
     const formData = new FormData();
@@ -185,6 +253,61 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
               )}
             </div>
 
+            {/* Board / University */}
+            <div className="min-w-0">
+              <label
+                htmlFor="faculty"
+                className="block text-sm font-medium text-heading mb-2"
+              >
+                Board / University
+              </label>
+
+              <ComboBox
+                control={control}
+                setValue={setValue}
+                mode="dropdown"
+                register={register}
+                options={faculties}
+                nameField="facultyName"
+                idField="faculty"
+                placeholder="Select or type your board / univerisy"
+                validationRules={{ required: "Faculty is required" }}
+              />
+              {errors.facultyName && (
+                <p className="mt-1 text-sm text-red-500">
+                  {errors.facultyName.message}
+                </p>
+              )}
+            </div>
+
+            {/* Class Level */}
+            <div className="min-w-0">
+              <label
+                htmlFor="class_level"
+                className="block text-sm font-medium text-heading mb-2"
+              >
+                Class Level
+              </label>
+
+              <ComboBox
+                register={register}
+                setValue={setValue}
+                control={control}
+                options={filteredClassLevels}
+                nameField="class_level_name"
+                disabled={!selectedFaculty || classLevelLoading}
+                idField="class_level"
+                mode="dropdown"
+                placeholder="Your Class Level"
+                validationRules={{ required: "Class Level is required" }}
+              />
+              {errors.class_level_name && (
+                <p className="mt-1 text-sm text-red-500">
+                  {errors.class_level_name.message}
+                </p>
+              )}
+            </div>
+
             {/* School or College Name */}
             <div className="col-span-full">
               <label
@@ -203,6 +326,18 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
                   displayName: `${institute.name} - ${institute.address}`,
                 }))}
                 nameField="school_name"
+                renderOption={(institute) => (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-700">
+                      {institute.name} - {institute.address}
+                    </span>
+                    {institute.is_verified && (
+                      <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                        {institute.is_verified_display}
+                      </span>
+                    )}
+                  </div>
+                )}
                 labelKey="displayName"
                 idField="schoolId"
                 mode="combo"
@@ -285,59 +420,6 @@ const StudentForm = ({ institutes, faculties, classLevels }) => {
                 autoComplete="off"
                 {...register("address")}
               />
-            </div>
-
-            {/* Class Level */}
-            <div className="min-w-0">
-              <label
-                htmlFor="class_level"
-                className="block text-sm font-medium text-heading mb-2"
-              >
-                Class Level
-              </label>
-
-              <ComboBox
-                register={register}
-                setValue={setValue}
-                control={control}
-                options={classLevels}
-                nameField="class_level_name"
-                idField="class_level"
-                mode="dropdown"
-                placeholder="Your Class Level"
-                validationRules={{ required: "Class Level is required" }}
-              />
-              {errors.class_level_name && (
-                <p className="mt-1 text-sm text-red-500">
-                  {errors.class_level_name.message}
-                </p>
-              )}
-            </div>
-
-            {/* Faculty / Major */}
-            <div className="min-w-0">
-              <label
-                htmlFor="faculty"
-                className="block text-sm font-medium text-heading mb-2"
-              >
-                Faculty / Major
-              </label>
-
-              <ComboBox
-                control={control}
-                setValue={setValue}
-                register={register}
-                options={faculties}
-                nameField="facultyName"
-                idField="faculty"
-                placeholder="Select or type your faculty / major"
-                validationRules={{ required: "Faculty is required" }}
-              />
-              {errors.facultyName && (
-                <p className="mt-1 text-sm text-red-500">
-                  {errors.facultyName.message}
-                </p>
-              )}
             </div>
 
             {/* Password */}

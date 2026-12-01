@@ -21,6 +21,7 @@ const initialFormData = {
   name: "",
   level_type: "",
   level_type_display: "",
+  faculty: "",
   display_order: "",
   created_at: "",
   updated_at: "",
@@ -132,6 +133,10 @@ const ClasslevelManagementPage = () => {
 
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
+  const facultyMap = Object.fromEntries(
+    faculties.map((faculty) => [faculty.id, faculty.name]),
+  );
+
   // Open Add Class Level modal
   const handleAddClasslevel = () => {
     setSelectedClasslevel(null);
@@ -146,6 +151,7 @@ const ClasslevelManagementPage = () => {
     reset({
       name: classlevel.name || "",
       level_type: classlevel.level_type || "",
+      faculty: classlevel.faculty || "",
       created_at: classlevel.created_at
         ? getFormattedDateforDisplay(classlevel.created_at)
         : "",
@@ -170,6 +176,7 @@ const ClasslevelManagementPage = () => {
   const onSubmit = async (data) => {
     const payload = {
       name: data.name.trim(),
+      faculty: data.faculty,
       ...(!isEditing && { level_type: data.level_type }),
     };
 
@@ -314,6 +321,8 @@ const ClasslevelManagementPage = () => {
 
                   <th className="px-5 py-4 font-medium">Level Type</th>
 
+                  <th className="px-5 py-4 font-medium">Board/University</th>
+
                   <th className="px-5 py-4 font-medium">Created At</th>
 
                   <th className="px-5 py-4 font-medium">Updated At</th>
@@ -333,6 +342,10 @@ const ClasslevelManagementPage = () => {
 
                     <td className="px-5 py-4 text-body">
                       {level.level_type_display}
+                    </td>
+
+                    <td className="px-5 py-4 text-body">
+                      {facultyMap[level.faculty]}
                     </td>
 
                     <td className="px-5 py-4 text-body">
@@ -464,9 +477,8 @@ const ClasslevelManagementPage = () => {
                   {...register("faculty", {
                     required: "Please select a faculty type.",
                   })}
-                  disabled={isEditing}
                   placeholder="e.g. Bachelor, +2, SEE"
-                  className={`${isEditing ? "cursor-not-allowed" : ""} ${selectClass}`}
+                  className={`${selectClass}`}
                 >
                   <option value="">Select Faculty</option>
 
