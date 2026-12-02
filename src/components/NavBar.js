@@ -16,7 +16,7 @@ import {
   STUDENT_DASHBOARD_ROUTE,
   TEACHER_DASHBOARD_ROUTE,
 } from "@/constants/routes";
-import { useAuthStore } from "@/stores/authStore";
+import { AUTH_STATES, useAuthStore } from "@/stores/authStore";
 import {
   ArrowRight,
   ChevronRight,
@@ -41,6 +41,7 @@ const NavBar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const user = useAuthStore((state) => state.user);
+  const authState = useAuthStore((state) => state.authState);
   const logout = useAuthStore((state) => state.logout);
 
   const hideNavBarRoutes = [
@@ -171,7 +172,8 @@ const NavBar = () => {
 
                 {/* Desktop authentication */}
                 <div className="hidden shrink-0 items-center gap-3 md:flex">
-                  {user ? (
+                  {authState === AUTH_STATES.AUTHENTICATED &&
+                  user.profile_completed ? (
                     <Profile />
                   ) : (
                     <>
@@ -311,7 +313,8 @@ const NavBar = () => {
 
             {/* Authentication Footer */}
             <div className="border-t border-slate-100 pt-4">
-              {user ? (
+              {authState === AUTH_STATES.AUTHENTICATED &&
+              user.profile_completed ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
