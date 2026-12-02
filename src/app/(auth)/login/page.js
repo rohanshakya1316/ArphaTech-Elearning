@@ -28,8 +28,6 @@ const LoginPage = () => {
       useAuthStore.setState({ accessToken });
 
       const user = await getAuthUserDetails();
-      console.log(user.data);
-
       setAuthenticated({
         accessToken: accessToken,
         refreshToken: refreshToken,

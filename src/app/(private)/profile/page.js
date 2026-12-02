@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
@@ -21,6 +21,7 @@ import {
   updateTeacherProfile,
 } from "@/api/auth";
 import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
+import { findOptionById } from "@/helpers/finder";
 
 // Reusable input styling
 const inputStyles = `
@@ -75,27 +76,70 @@ const ProfilePage = () => {
     handleSubmit,
     setValue,
     control,
+    reset,
     formState: { errors },
   } = useForm({
-    values: {
-      full_name: user?.full_name || "",
-      address: user?.profile?.address || "",
-      bio: user?.profile?.bio || "",
+    defaultValues: {
+      full_name: "",
+      address: "",
+      bio: "",
+      alternative_email: "",
+      alternative_phone: "",
+      profileImage: null,
 
-      alternative_email: user?.profile?.alternative_emails?.[0] || "",
+      // Institute
+      instituteName: "",
+      instituteId: "",
 
-      alternative_phone: user?.profile?.alternative_phones?.[0] || "",
+      // Student
+      class_level_name: "",
+      class_level: "",
+
+      // Teacher
+      subject_ids: [],
+    },
+  });
+
+  useEffect(() => {
+    if (!user || dataLoading) return;
+
+    const profile = user.profile || {};
+
+    // Get existing institute ID
+    const instituteId = profile.school || profile.school_names?.[0]?.id || "";
+
+    // Find matching institute
+    const selectedInstitute = findOptionById(institutes, instituteId);
+
+    // Get existing class level ID
+    const classLevelId = profile.class_level || "";
+
+    // Find matching class level
+    const selectedClassLevel = findOptionById(classLevels, classLevelId);
+
+    reset({
+      full_name: user.full_name || "",
+      address: profile.address || "",
+      bio: profile.bio || "",
+
+      alternative_email: profile.alternative_emails?.[0] || "",
+
+      alternative_phone: profile.alternative_phones?.[0] || "",
 
       profileImage: null,
 
-      // Existing backend IDs
-      instituteId:
-        user?.profile?.school || user?.profile?.school_names?.[0]?.id || "",
+      // Populate both institute fields
+      instituteId: selectedInstitute?.id || "",
+      instituteName: selectedInstitute?.name || "",
 
-      class_level_id: user?.profile?.class_level || "",
-      subject_ids: user?.profile?.subjects || [],
-    },
-  });
+      // Populate both class-level fields
+      class_level: selectedClassLevel?.id || "",
+      class_level_name: selectedClassLevel?.name || "",
+
+      // Keep backend subject IDs
+      subject_ids: profile.subjects || [],
+    });
+  }, [user, institutes, classLevels, dataLoading, reset]);
 
   // Handle profile submission
   const submitForm = async (data) => {
@@ -362,7 +406,7 @@ const ProfilePage = () => {
                 setValue={setValue}
                 control={control}
                 options={institutes}
-                mode="combo"
+                mode="dropdown"
                 nameField="instituteName"
                 idField="instituteId"
                 placeholder="Select or type institute"
@@ -417,8 +461,8 @@ const ProfilePage = () => {
                     register={register}
                     options={subjects}
                     mode="dropdown"
-                    nameField="subjects"
-                    idField="subjectId"
+                    nameField="subject_names"
+                    idField="subjects"
                     placeholder="Select multiple subjects"
                     validationRules={{
                       required: "At least one subject is required",
