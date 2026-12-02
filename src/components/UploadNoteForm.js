@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import {
   FileText,
@@ -8,268 +9,223 @@ import {
   BookOpen,
   Loader2,
   FileCheck2,
+  Eye,
 } from "lucide-react";
 
-import BackButton from "./BackButton";
-import ComboBox from "./ComboBox";
-import { useEffect } from "react";
+import BackButton from "@/components/BackButton";
+import ComboBox from "@/components/ComboBox";
+import { findOptionById } from "@/helpers/finder";
+import Link from "next/link";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_DESCRIPTION_WORDS = 100;
 
-const FieldError = ({ error }) =>
-  error ? (
-    <p className="mt-1.5 text-xs font-medium text-error">{error.message}</p>
-  ) : null;
+const defaultValues = {
+  title: "",
+  description: "",
+  pdf_file: null,
+  subject_name: "",
+  subjectId: "",
+  class_level_name: "",
+  class_level_id: "",
+  chapter: "",
+};
 
 const UploadNoteForm = ({
-  note,
+  note = null,
   onSubmit,
   onCancel,
-  subjects,
-  classLevels,
+  subjects = [],
+  classLevels = [],
   isEditing = false,
 }) => {
   const {
     register,
-    control,
     handleSubmit,
+    control,
     setValue,
     reset,
     formState: { errors, isSubmitting },
   } = useForm({
-    defaultValues: {
-      title: "",
-      description: "",
-      pdf_file: null,
-      subject: "",
-      class_level: "",
-      chapter: "",
-    },
-    mode: "onSubmit",
+    defaultValues,
   });
 
-  useEffect(() => {
-    if (note) {
-      reset({
-        title: note.title || "",
-        description: note.description || "",
-        subjectId: note.subject_name || note.subject_name?.[0].id || "",
-        class_level: note.class_level_name|| note.class_level_name?.[0].id || "",
-      });
-    }
-  }, [note, reset]);
+  const description = useWatch({
+    control,
+    name: "description",
+    defaultValue: "",
+  });
 
-  // Watch individual fields using useWatch
   const selectedFile = useWatch({
     control,
     name: "pdf_file",
   })?.[0];
 
-  const description =
-    useWatch({
-      control,
-      name: "description",
-    }) || "";
+  const descriptionWordCount =
+    description?.trim().split(/\s+/).filter(Boolean).length || 0;
 
-  // PDF validation
-  const pdfRegistration = register("pdf_file", {
-    required: "Please upload a PDF document.",
-    validate: {
-      fileType: (files) =>
-        !files?.[0] ||
-        files[0].type === "application/pdf" ||
-        files[0].name.toLowerCase().endsWith(".pdf") ||
-        "Only PDF files are allowed.",
-
-      fileSize: (files) =>
-        !files?.[0] ||
-        files[0].size <= MAX_FILE_SIZE ||
-        "File size must not exceed 5 MB.",
-    },
-  });
-
-  // Form submission
-  const submitHandler = async (data) => {
-    try {
-      const formData = new FormData();
-
-      formData.append("title", data.title.trim());
-      formData.append("description", data.description.trim());
-      formData.append("pdf_file", data.pdf_file[0]);
-      formData.append("subject", data.subjectId);
-      formData.append("class_level", data.class_level);
-      formData.append("chapter", data.chapter?.trim() || "");
-
-      const success = await onSubmit(formData);
-
-      // Reset only when upload succeeds
-      if (success) {
-        reset();
-      }
-    } catch (error) {
-      console.error("Note submission failed:", error);
+  useEffect(() => {
+    if (!isEditing || !note) {
+      reset(defaultValues);
+      return;
     }
-  };
 
-  // Show validation errors
-  const handleInvalidSubmit = (formErrors) => {
-    console.log("Form validation errors:", formErrors);
-  };
+    const selectedSubject = subjects.find(
+      (item) =>
+        String(item.id) === String(note.subject) ||
+        item.name === note.subject_name,
+    );
 
-  // Remove selected PDF
-  const removeFile = () => {
-    setValue("pdf_file", null, {
-      shouldValidate: true,
-      shouldDirty: true,
+    const selectedClassLevel = classLevels.find(
+      (item) =>
+        String(item.id) === String(note.class_level) ||
+        item.name === note.class_level_name,
+    );
+
+    reset({
+      title: note.title || "",
+      description: note.description || "",
+
+      subject_name: selectedSubject?.name || note.subject_name || "",
+      subjectId: selectedSubject?.id ?? "",
+
+      class_level_name: selectedClassLevel?.name || note.class_level_name || "",
+      class_level_id: selectedClassLevel?.id ?? "",
+
+      chapter: note.chapter || "",
+      pdf_file: null,
     });
-  };
+  }, [note, subjects, classLevels, isEditing, reset]);
 
-  // Cancel form
-  const handleCancel = () => {
-    if (isSubmitting) return;
+  const handleFormSubmit = async (data) => {
+    const formData = new FormData();
 
-    reset();
-    onCancel?.();
-  };
+    formData.append("title", data.title.trim());
+    formData.append("description", data.description.trim());
+    formData.append("subject", data.subjectId);
+    formData.append("class_level", data.class_level_id);
+    formData.append("chapter", data.chapter?.trim() || "");
 
-  // Styling
-  const inputClass = (error) =>
-    `w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm
-    text-heading outline-none transition-all duration-200
-    placeholder:text-muted
-    focus:border-primary focus:ring-4 focus:ring-primary/10
-    ${error ? "border-error" : "border-slate-200 hover:border-slate-300"}`;
+    // Append PDF only if a new file has been selected.
+    if (data.pdf_file?.[0]) {
+      formData.append("pdf_file", data.pdf_file[0]);
+    }
 
-  const labelClass = "mb-1.5 block text-sm font-medium text-heading";
-
-  const formatFileSize = (bytes) => {
-    return bytes < 1024 * 1024
-      ? `${(bytes / 1024).toFixed(1)} KB`
-      : `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    await onSubmit(formData);
   };
 
   return (
-    <form
-      onSubmit={handleSubmit(submitHandler, handleInvalidSubmit)}
-      noValidate
-      className="mx-auto w-full max-w-4xl"
-    >
-      <div className="m-4 overflow-hidden rounded-xl border border-slate-200 bg-card shadow-sm">
+    <div className="mx-auto w-full max-w-4xl">
+      <div className="my-4 rounded-xl border border-slate-200 bg-card shadow-sm">
         {/* Header */}
-        <div className="border-b border-slate-200 px-5 py-5 sm:px-7">
-          <div className="sm:flex sm:items-center sm:gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <BookOpen size={22} />
+        <div className="border-b border-slate-100 flex items-center justify-between p-5 sm:p-6">
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-primary/10 p-3">
+              <BookOpen className="h-6 w-6 text-primary" />
             </div>
 
             <div>
-              <h2 className="text-lg font-semibold text-heading">
-                {isEditing ? "Edit Note" : "Add New Notes"}
+              <h2 className="text-xl font-semibold text-heading">
+                {isEditing ? "Update Study Note" : "Upload Study Note"}
               </h2>
 
               <p className="mt-1 text-sm text-body">
                 {isEditing
-                  ? "Edit your existing note for resubmission"
-                  : "Upload study materials and organize them for your students."}
+                  ? "Update the details of your study note."
+                  : "Upload study materials for students to access."}
               </p>
             </div>
+          </div>
 
-            <div className="hidden md:ml-auto md:block">
-              <BackButton />
-            </div>
+          <div className="mb-4">
+            <BackButton />
           </div>
         </div>
 
-        {/* Form Fields */}
-        <div className="space-y-6 p-5 sm:p-7">
-          {/* Title and Description */}
-          <div className="space-y-5">
-            {/* Title */}
-            <div>
-              <label htmlFor="title" className={labelClass}>
-                Note Title <span className="text-error">*</span>
-              </label>
+        {/* Form */}
+        <form
+          onSubmit={handleSubmit(handleFormSubmit)}
+          className="space-y-6 p-5 sm:p-6"
+        >
+          {/* Title */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-heading">
+              Note Title <span className="text-error">*</span>
+            </label>
 
-              <input
-                id="title"
-                type="text"
-                placeholder="e.g. Introduction to Database Management"
-                className={inputClass(errors.title)}
-                {...register("title", {
-                  required: "Note title is required.",
-                  minLength: {
-                    value: 5,
-                    message: "Title must contain at least 5 characters.",
-                  },
-                  maxLength: {
-                    value: 150,
-                    message: "Title cannot exceed 150 characters.",
-                  },
-                  validate: (value) =>
-                    value.trim().length > 0 ||
-                    "Title cannot contain only spaces.",
-                })}
-              />
+            <input
+              type="text"
+              placeholder="Enter note title"
+              {...register("title", {
+                required: "Please enter the note title.",
+                validate: (value) =>
+                  value.trim().length > 0 || "Title cannot be empty.",
+              })}
+              className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-heading outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+            />
 
-              <FieldError error={errors.title} />
-            </div>
+            {errors.title && (
+              <p className="mt-1 text-xs text-error">{errors.title.message}</p>
+            )}
+          </div>
 
-            {/* Description */}
-            <div>
-              <label htmlFor="description" className={labelClass}>
+          {/* Description */}
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <label className="text-sm font-medium text-heading">
                 Description <span className="text-error">*</span>
               </label>
 
-              <textarea
-                id="description"
-                rows={4}
-                placeholder="Provide the necessary information for the editor..."
-                className={`${inputClass(errors.description)} min-h-24 resize-none`}
-                {...register("description", {
-                  required: "Description is required.",
-                  validate: {
-                    notEmpty: (value) =>
-                      value.trim().length > 0 ||
-                      "Description cannot contain only spaces.",
-
-                    maxWords: (value) => {
-                      const wordCount = value.trim().split(/\s+/).length;
-
-                      return (
-                        wordCount <= 100 ||
-                        "Description cannot exceed 100 words."
-                      );
-                    },
-                  },
-                })}
-              />
-
-              <div className="mt-1.5 flex items-center justify-between gap-2">
-                <FieldError error={errors.description} />
-
-                <span
-                  className={`ml-auto text-xs ${
-                    description.trim()
-                      ? description.trim().split(/\s+/).length > 100
-                        ? "text-error"
-                        : "text-muted"
-                      : "text-muted"
-                  }`}
-                >
-                  {description.trim()
-                    ? description.trim().split(/\s+/).length
-                    : 0}
-                  /100 words
-                </span>
-              </div>
+              <span
+                className={`text-xs ${
+                  descriptionWordCount > MAX_DESCRIPTION_WORDS
+                    ? "text-error"
+                    : "text-muted"
+                }`}
+              >
+                {descriptionWordCount}/{MAX_DESCRIPTION_WORDS} words
+              </span>
             </div>
+
+            <textarea
+              rows={4}
+              placeholder="Write a short description about this note..."
+              {...register("description", {
+                required: "Please enter a description.",
+                validate: (value) => {
+                  const trimmed = value.trim();
+
+                  if (!trimmed) {
+                    return "Description cannot be empty.";
+                  }
+
+                  if (trimmed.length < 10) {
+                    return "Description must contain at least 10 characters.";
+                  }
+
+                  const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
+
+                  return (
+                    wordCount <= MAX_DESCRIPTION_WORDS ||
+                    "Description cannot exceed 100 words."
+                  );
+                },
+              })}
+              className="w-full resize-none rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-heading outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+            />
+
+            {errors.description && (
+              <p className="mt-1 text-xs text-error">
+                {errors.description.message}
+              </p>
+            )}
           </div>
 
           {/* Subject and Class Level */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {/* Subject */}
             <div>
-              <label htmlFor="subject" className={labelClass}>
+              <label className="mb-2 block text-sm font-medium text-heading">
                 Subject <span className="text-error">*</span>
               </label>
 
@@ -279,20 +235,26 @@ const UploadNoteForm = ({
                 register={register}
                 options={subjects}
                 mode="dropdown"
-                nameField="subjects"
+                nameField="subject_name"
                 idField="subjectId"
-                placeholder="Select a subject"
+                labelKey="name"
+                valueKey="id"
+                placeholder="Select subject"
                 validationRules={{
-                  required: "Subject is required.",
+                  required: "Please select a subject.",
                 }}
               />
 
-              <FieldError error={errors.subject} />
+              {(errors.subject_name || errors.subjectId) && (
+                <p className="mt-1 text-xs text-error">
+                  {errors.subject_name?.message || errors.subjectId?.message}
+                </p>
+              )}
             </div>
 
             {/* Class Level */}
             <div>
-              <label htmlFor="class_level" className={labelClass}>
+              <label className="mb-2 block text-sm font-medium text-heading">
                 Class Level <span className="text-error">*</span>
               </label>
 
@@ -301,149 +263,179 @@ const UploadNoteForm = ({
                 setValue={setValue}
                 register={register}
                 options={classLevels}
-                nameField="class_level_name"
-                idField="class_level"
                 mode="dropdown"
-                placeholder="Your Class Level"
+                nameField="class_level_name"
+                idField="class_level_id"
+                labelKey="name"
+                valueKey="id"
+                placeholder="Select class level"
                 validationRules={{
-                  required: "Class Level is required.",
+                  required: "Please select a class level.",
                 }}
               />
 
-              <FieldError error={errors.class_level} />
+              {(errors.class_level_name || errors.class_level_id) && (
+                <p className="mt-1 text-xs text-error">
+                  {errors.class_level_name?.message ||
+                    errors.class_level_id?.message}
+                </p>
+              )}
             </div>
+          </div>
 
-            {/* Optional Chapter Field */}
-            {/*
-            <div className="sm:col-span-2">
-              <label htmlFor="chapter" className={labelClass}>
-                Chapter
-              </label>
+          {/* Chapter */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-heading">
+              Chapter
+            </label>
 
-              <input
-                id="chapter"
-                type="text"
-                placeholder="e.g. Chapter 01 - Introduction to DBMS"
-                className={inputClass(errors.chapter)}
-                {...register("chapter", {
-                  maxLength: {
-                    value: 150,
-                    message: "Chapter cannot exceed 150 characters.",
-                  },
-                })}
-              />
-
-              <FieldError error={errors.chapter} />
-            </div>
-            */}
+            <input
+              type="text"
+              placeholder="Enter chapter name"
+              {...register("chapter")}
+              className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-heading outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+            />
           </div>
 
           {/* PDF Upload */}
-          <section>
-            <div className="my-4">
-              <h3 className="text-sm font-semibold text-heading">
-                Upload Study Material
-                <span className="text-error"> *</span>
-              </h3>
+          <div>
+            <label className="mb-2 block text-sm font-medium text-heading">
+              PDF Document {!isEditing && <span className="text-error">*</span>}
+            </label>
 
-              <p className="mt-1 text-xs text-muted">
-                Upload the notes in PDF format.
-              </p>
-            </div>
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center transition hover:border-primary hover:bg-primary/5">
+              <UploadCloud className="mb-3 h-8 w-8 text-primary" />
 
-            <label
-              htmlFor="pdf_file"
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-8 text-center transition-colors ${
-                errors.pdf_file
-                  ? "border-error bg-error/5"
-                  : "border-slate-300 bg-background hover:border-primary hover:bg-primary/3"
-              }`}
-            >
-              <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <UploadCloud size={24} />
-              </div>
-
-              <p className="text-sm font-medium text-heading">
+              <span className="text-sm font-medium text-heading">
                 Click to upload your PDF
-              </p>
+              </span>
 
-              <p className="mt-1 text-xs text-body">
-                PDF format only · Maximum file size 5 MB
-              </p>
+              <span className="mt-1 text-xs text-muted">
+                PDF only · Maximum file size 5 MB
+              </span>
 
               <input
-                id="pdf_file"
                 type="file"
                 accept=".pdf,application/pdf"
-                className="sr-only"
-                {...pdfRegistration}
+                className="hidden"
+                {...register("pdf_file", {
+                  validate: (files) => {
+                    const file = files?.[0];
+
+                    if (!file) {
+                      return isEditing ? true : "Please upload a PDF document.";
+                    }
+
+                    if (file.type !== "application/pdf") {
+                      return "Only PDF files are allowed.";
+                    }
+
+                    if (file.size > MAX_FILE_SIZE) {
+                      return "PDF file size cannot exceed 5 MB.";
+                    }
+
+                    return true;
+                  },
+                })}
               />
             </label>
 
-            <FieldError error={errors.pdf_file} />
-
-            {/* Selected File */}
+            {/* Selected new PDF */}
             {selectedFile && (
-              <div className="mt-4 flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <FileCheck2 size={20} />
-                </div>
+              <div className="mt-3 flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <FileCheck2 className="h-5 w-5 shrink-0 text-success" />
 
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-heading">
-                    {selectedFile.name}
-                  </p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-heading">
+                      {selectedFile.name}
+                    </p>
 
-                  <p className="mt-0.5 text-xs text-muted">
-                    {formatFileSize(selectedFile.size)}
-                  </p>
+                    <p className="text-xs text-muted">
+                      {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
+                    </p>
+                  </div>
                 </div>
 
                 <button
                   type="button"
-                  onClick={removeFile}
-                  disabled={isSubmitting}
-                  className="flex size-8 shrink-0 items-center justify-center rounded-lg text-body transition-colors hover:bg-error/10 hover:text-error disabled:opacity-50"
+                  onClick={() =>
+                    setValue("pdf_file", null, {
+                      shouldValidate: true,
+                    })
+                  }
+                  className="rounded-md p-2 text-muted transition hover:bg-slate-100 hover:text-error"
                   aria-label="Remove selected PDF"
                 >
-                  <X size={18} />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             )}
-          </section>
-        </div>
 
-        {/* Footer Actions */}
-        <div className="flex flex-col-reverse gap-3 border-t border-slate-200 bg-slate-50/70 px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
-          <button
-            type="button"
-            onClick={handleCancel}
-            disabled={isSubmitting}
-            className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-body transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            Cancel
-          </button>
+            {/* Existing PDF while editing */}
+            {!selectedFile && isEditing && note?.pdf_url && (
+              <div className="mt-3 flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <FileText className="h-5 w-5 shrink-0 text-primary" />
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 size={17} className="animate-spin" />
-                Uploading...
-              </>
-            ) : (
-              <>
-                <FileText size={17} />
-                {isEditing ? "Update Note" : "Add Note"}{" "}
-              </>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-heading">
+                      {note.pdf_url?.split("/").pop() ||
+                        "Existing PDF Document"}
+                    </p>
+                    <p className="text-xs text-muted">
+                      Upload a new file to replace it.
+                    </p>
+                  </div>
+                </div>
+
+                <Link
+                  href={note.pdf_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex shrink-0 items-center gap-1 rounded-lg px-3 py-2 text-xs font-medium text-primary transition hover:bg-primary/5"
+                >
+                  <Eye className="h-4 w-4" />
+                  View PDF
+                </Link>
+              </div>
             )}
-          </button>
-        </div>
+
+            {errors.pdf_file && (
+              <p className="mt-1 text-xs text-error">
+                {errors.pdf_file.message}
+              </p>
+            )}
+          </div>
+
+          {/* Footer Actions */}
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={isSubmitting}
+              className="rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-medium text-body transition hover:bg-slate-50 disabled:opacity-60"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+
+              {isSubmitting
+                ? "Saving..."
+                : isEditing
+                  ? "Update Note"
+                  : "Upload Note"}
+            </button>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   );
 };
 

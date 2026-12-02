@@ -1,6 +1,7 @@
 "use client";
 
 import { getNoteById, updateNote } from "@/api/notes";
+import Spinner from "@/components/Spinner";
 import UploadNoteForm from "@/components/UploadNoteForm";
 import { useInitialData } from "@/hooks/useInitialData";
 import { useParams, useRouter } from "next/navigation";
@@ -61,7 +62,12 @@ const EditNotePage = () => {
   };
 
   if (loading) {
-    return <div>Loading note details...</div>;
+    return (
+      <div className="flex flex-col items-center justify-center py-16">
+        <Spinner />
+        <p className="mt-3 text-sm text-muted">Loading notes...</p>
+      </div>
+    );
   }
 
   if (!note) {
