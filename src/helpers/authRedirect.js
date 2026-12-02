@@ -58,7 +58,7 @@ export const getAuthRedirect = ({ authState, userRole, pathname }) => {
 
   // Signup is in progress
   if (isSignupPending) {
-    return isOTPRoute ? null : "/verify-otp";
+    return REGISTER_ROUTE;
   }
 
   // OTP verified, but signup session has expired
@@ -96,7 +96,7 @@ export const getAuthRedirect = ({ authState, userRole, pathname }) => {
       if (userRole === ADMIN_ROLE) {
         return ADMIN_DASHBOARD_ROUTE;
       }
-      
+
       if (userRole === STUDENT_ROLE) {
         return STUDENT_DASHBOARD_ROUTE;
       }

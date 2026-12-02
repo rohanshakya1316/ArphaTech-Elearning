@@ -46,13 +46,13 @@ const ProtectedRoute = ({ children }) => {
     pathname,
   });
 
-  if (redirectPath) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p>Redirecting...</p>
-      </div>
-    );
-  }
+  // if (redirectPath) {
+  //   return (
+  //     <div className="flex min-h-screen items-center justify-center">
+  //       <p>Redirecting...</p>
+  //     </div>
+  //   );
+  // }
   return children;
 };
 
