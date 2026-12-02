@@ -1,5 +1,5 @@
 "use client";
-import { login } from "@/api/auth";
+import { getAuthUserDetails, login } from "@/api/auth";
 import PasswordInput from "@/components/PasswordInput";
 import Spinner from "@/components/Spinner";
 import { FORGOT_PASSWORD_ROUTE, REGISTER_ROUTE } from "@/constants/routes";
@@ -14,39 +14,47 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const { register, handleSubmit } = useForm();
 
-  const submitForm = (data) => {
+  const submitForm = async (data) => {
     setLoading(true);
-    login({
-      phone_number: data.phone_number,
-      password: data.password,
-    })
-      .then((response) => {
-        setAuthenticated({
-          accessToken: response.data.access,
-          refreshToken: response.data.refresh,
-          user: response.data.user,
-        });
-        toast.success("Login Successful");
-      })
-      .catch((error) => {
-        const errorData = error.response?.data;
-
-        // * The API can answer with `detail`, `message`, field errors or a
-        // * plain string, so always fall back to a readable message instead
-        // * of rendering "undefined" in the toast.
-        const message =
-          (typeof errorData === "string" && errorData) ||
-          errorData?.detail ||
-          errorData?.message ||
-          errorData?.non_field_errors?.[0] ||
-          "Unable to log in. Please check your phone number and password.";
-
-        toast.error(message);
-      })
-      .finally(() => {
-        setLoading(false);
+    try {
+      const response = await login({
+        phone_number: data.phone_number,
+        password: data.password,
       });
+
+      const accessToken = response.data.access;
+      const refreshToken = response.data.refresh;
+
+      useAuthStore.setState({ accessToken });
+
+      const user = await getAuthUserDetails();
+      console.log(user.data);
+
+      setAuthenticated({
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+        user: user.data,
+      });
+      toast.success("Login Successful");
+    } catch (error) {
+      const errorData = error.response?.data;
+
+      // * The API can answer with `detail`, `message`, field errors or a
+      // * plain string, so always fall back to a readable message instead
+      // * of rendering "undefined" in the toast.
+      const message =
+        (typeof errorData === "string" && errorData) ||
+        errorData?.detail ||
+        errorData?.message ||
+        errorData?.non_field_errors?.[0] ||
+        "Unable to log in. Please check your phone number and password.";
+
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
   };
+
   return (
     <section className="mx-auto bg-gray-500 rounded-2xl my-4 overflow-hidden">
       <div className="w-full max-w-md bg-white/90 p-8">
