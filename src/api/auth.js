@@ -105,6 +105,7 @@ const getAllUsersByAdmin = ({
   search = "",
   role = "",
   is_active = "",
+  profile_completed = "",
   ordering = "",
 } = {}) => {
   return api.get("/api/v1/auth/admin/users/", {
@@ -113,6 +114,7 @@ const getAllUsersByAdmin = ({
       search: search || undefined,
       role: role || undefined,
       is_active: is_active || undefined,
+      profile_completed: profile_completed || undefined,
       ordering: ordering || undefined,
     },
   });

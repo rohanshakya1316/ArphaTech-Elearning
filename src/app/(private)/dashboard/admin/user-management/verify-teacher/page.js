@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search, Eye, FileCheck, Loader2 } from "lucide-react";
-import { getAllUsersByAdmin } from "@/api/auth";
+import { getAllUsersByAdmin, updateUserByAdmin } from "@/api/auth";
 import { TEACHER_ROLE } from "@/constants/roles";
 import Pagination from "@/components/Pagination";
 import { toast } from "react-toastify";
@@ -18,6 +18,7 @@ const VerifyTeacherPage = () => {
   // Search and filters
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
+  const [profileCompletedFilter, setProfileCompletedFilter] = useState(true);
   const [sortOrder, setSortOrder] = useState("-created_at");
 
   const [selectedUser, setSelectedUser] = useState(null);
@@ -42,6 +43,7 @@ const VerifyTeacherPage = () => {
           search,
           role: TEACHER_ROLE,
           is_active: activeFilter === "all" ? "" : activeFilter,
+          profile_completed: profileCompletedFilter,
           ordering: sortOrder,
         });
 
@@ -69,7 +71,14 @@ const VerifyTeacherPage = () => {
     return () => {
       isMounted = false;
     };
-  }, [currentPage, search, role, activeFilter, sortOrder]);
+  }, [
+    currentPage,
+    search,
+    role,
+    activeFilter,
+    profileCompletedFilter,
+    sortOrder,
+  ]);
 
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
@@ -131,7 +140,7 @@ const VerifyTeacherPage = () => {
 
       {/* Search and Filters */}
       <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-5">
           {/* Search */}
           <div className="relative sm:col-span-2">
             <Search
@@ -163,6 +172,20 @@ const VerifyTeacherPage = () => {
             <option value="all">All Status</option>
             <option value="true">Active</option>
             <option value="false">Inactive</option>
+          </select>
+
+          {/* Profile Completed Filter */}
+          <select
+            value={profileCompletedFilter}
+            onChange={(e) => {
+              setProfileCompletedFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none focus:border-primary"
+          >
+            <option value="null">All Status</option>
+            <option value="true">Profile Complete</option>
+            <option value="false">Profile Incomplete</option>
           </select>
 
           {/* Sorting */}
