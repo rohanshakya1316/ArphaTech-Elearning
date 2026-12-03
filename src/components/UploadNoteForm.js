@@ -111,7 +111,9 @@ const UploadNoteForm = ({
       formData.append("pdf_file", data.pdf_file[0]);
     }
 
-    await onSubmit(formData);
+    const success = await onSubmit(formData);
+
+    if (success) reset();
   };
 
   return (

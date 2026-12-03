@@ -1,8 +1,64 @@
 import config from "@/config/config";
 import api from "./api";
 
-const uploadNote = async (data) => {
-  return await api.post(`${config.apiUrl}/api/v1/notes/teacher/upload/`, data);
+const getAllPublishedNotes = async () => {
+  return await api.get(`${config.apiUrl}/api/v1/notes/`);
+};
+
+const getPublishedNotesDetails = async (id) => {
+  return await api.get(`${config.apiUrl}/api/v1/notes/${id}`);
+};
+
+const deleteNote = async (id) => {
+  return await api.delete(`${config.apiUrl}/api/v1/notes/${id}/delete/`);
+};
+
+const giveRatingToPublishedNote = async (id, data) => {
+  return await api.post(`${config.apiUrl}/api/v1/notes/${id}/rate/`, data);
+};
+
+const registerViewForNote = async (id, data) => {
+  return await api.post(
+    `${config.apiUrl}/api/v1/notes/${id}/register-view/`,
+    data,
+  );
+};
+
+// * Editor Review and Publish Note
+const reviewAndPublishNote = async (id, data) => {
+  return await api.patch(
+    `${config.apiUrl}/api/v1/notes/editor/${id}/review/`,
+    data,
+  );
+};
+
+const getOldQuestions = async () => {
+  return await api.get(`${config.apiUrl}/api/v1/notes/old-questions/`);
+};
+
+const getOldQuestionById = async (id) => {
+  return await api.get(`${config.apiUrl}/api/v1/notes/old-questions/${id}/`);
+};
+
+const deleteOldQuestion = async (id) => {
+  return await api.delete(
+    `${config.apiUrl}/api/v1/notes/old-questions/${id}/delete/`,
+  );
+};
+
+const updateOldQuestion = async (id, data) => {
+  return await api.patch(
+    `${config.apiUrl}/api/v1/notes/old-questions/${id}/update/`,
+    data,
+  );
+};
+
+const uploadOldQuestion = async (data) => {
+  return await api.post(`${config.apiUrl}/api/v1/notes/old-questions/create/`);
+};
+
+const getNotesByStatus = async (status) => {
+  return await api.get(`${config.apiUrl}/api/v1/notes/status/${status}/`);
 };
 
 // * Used for resumitting the notes after rejection
@@ -13,10 +69,6 @@ const updateNote = async (id, data) => {
   );
 };
 
-const deleteNote = async (id) => {
-  return await api.delete(`${config.apiUrl}/api/v1/notes/${id}/delete/`);
-};
-
 const getAllNotesByTeacher = async () => {
   return await api.get(`${config.apiUrl}/api/v1/notes/teacher/my-notes/`);
 };
@@ -25,28 +77,8 @@ const getNoteById = async (id) => {
   return await api.get(`${config.apiUrl}/api/v1/notes/teacher/my-notes/${id}/`);
 };
 
-const getAllPublishedNotes = async () => {
-  return await api.get(`${config.apiUrl}/api/v1/notes/`);
-};
-
-const getPublishedNotesDetails = async (id) => {
-  return await api.get(`${config.apiUrl}/api/v1/notes/${id}`);
-};
-
-const getNotesByStatus = async (status) => {
-  return await api.get(`${config.apiUrl}/api/v1/notes/status/${status}/`);
-};
-
-const giveRatingToPublishedNote = async (id, data) => {
-  return await api.post(`${config.apiUrl}/api/v1/notes/${id}/rate/`, data);
-};
-
-// * Editor Review and Publish Note
-const reviewAndPublishNote = async (id, data) => {
-  return await api.patch(
-    `${config.apiUrl}/api/v1/notes/editor/${id}/review`,
-    data,
-  );
+const uploadNote = async (data) => {
+  return await api.post(`${config.apiUrl}/api/v1/notes/teacher/upload/`, data);
 };
 
 export {
@@ -60,4 +92,10 @@ export {
   getNotesByStatus,
   giveRatingToPublishedNote,
   reviewAndPublishNote,
+  registerViewForNote,
+  uploadOldQuestion,
+  deleteOldQuestion,
+  getOldQuestionById,
+  getOldQuestions,
+  updateOldQuestion,
 };
