@@ -8,6 +8,7 @@ import { TEACHER_ROLE } from "@/constants/roles";
 import Pagination from "@/components/Pagination";
 import { toast } from "react-toastify";
 import { VERIFY_TEACHER_ROUTE } from "@/constants/routes";
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 
 const VerifyTeacherPage = () => {
   const PAGE_SIZE = 10;
@@ -81,49 +82,6 @@ const VerifyTeacherPage = () => {
   ]);
 
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
-
-  const handleViewUser = (user) => {
-    setSelectedUser(user);
-    setRole(user.role);
-    setIsActive(user.is_active);
-  };
-
-  const handleUpdateUser = async () => {
-    try {
-      setLoading(true);
-
-      const updatedData = {
-        role,
-        is_active: isActive,
-      };
-
-      const response = await updateUserByAdmin(
-        selectedUser.phone_number,
-        updatedData,
-      );
-
-      // Update the user in your existing table
-      setUsers((prevUsers) =>
-        prevUsers.map((user) =>
-          user.id === selectedUser.id ? { ...user, ...updatedData } : user,
-        ),
-      );
-
-      toast.success(response.data?.message || "User updated successfully!");
-
-      setSelectedUser(null);
-    } catch (error) {
-      console.error(error);
-
-      toast.error(
-        error.response?.data?.message ||
-          error.response?.data?.detail ||
-          "Failed to update user.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div className="space-y-6">

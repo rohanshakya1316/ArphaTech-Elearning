@@ -10,6 +10,7 @@ import {
   USER_ROLES,
 } from "@/constants/roles";
 import { ADD_EDITOR_ROUTE } from "@/constants/routes";
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 import { getFormattedDateforDisplay } from "@/helpers/getDateUtilities";
 import {
   Eye,
@@ -121,13 +122,7 @@ const UserManagementPage = () => {
 
       setSelectedUser(null);
     } catch (error) {
-      console.error(error);
-
-      toast.error(
-        error.response?.data?.message ||
-          error.response?.data?.detail ||
-          "Failed to update user.",
-      );
+      toast.error(getApiErrorMessage(error) || "Failed to update user.");
     } finally {
       setLoading(false);
     }

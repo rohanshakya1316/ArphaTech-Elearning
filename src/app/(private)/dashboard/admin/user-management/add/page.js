@@ -3,6 +3,7 @@
 import { createUserByAdmin } from "@/api/auth";
 import PasswordInput from "@/components/PasswordInput";
 import { emailRegex, passwordRegex, phoneRegex } from "@/constants/regex";
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 import { ArrowRight, UserPlus, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
@@ -50,27 +51,8 @@ const AddEditorPage = () => {
 
       reset();
     } catch (error) {
-      const errorData = error.response?.data;
-
-      // Handle backend field validation errors
-      if (errorData && typeof errorData === "object") {
-        Object.entries(errorData).forEach(([field, messages]) => {
-          if (field in data) {
-            setError(field, {
-              type: "server",
-              message: Array.isArray(messages) ? messages[0] : messages,
-            });
-          }
-        });
-      }
-
-      toast.error(
-        errorData?.message ||
-          errorData?.detail ||
-          "Unable to create editor. Please try again.",
-      );
-
-      console.error("Editor creation error:", error);
+      const errorData = getApiErrorMessage(error);
+      toast.error(errorData || "Unable to create editor. Please try again.");
     }
   };
 
