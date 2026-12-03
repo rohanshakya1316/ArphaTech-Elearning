@@ -33,6 +33,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import Profile from "./Profile";
+import placeholder from "@/assets/images/placeholder.png";
+import { getImageUrl } from "@/helpers/getImage";
 
 const NavBar = () => {
   const pathname = usePathname();
@@ -317,10 +319,18 @@ const NavBar = () => {
               user.profile_completed ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <UserRound size={21} />
+                    <span className="flex shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Image
+                        src={
+                          getImageUrl(user.profile?.profile_image) ||
+                          placeholder
+                        }
+                        className="h-10 w-10 shrink-0 rounded-full object-cover"
+                        width={10}
+                        height={10}
+                        alt={user.full_name}
+                      />
                     </span>
-
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-slate-800">
                         {user.full_name || "My Account"}

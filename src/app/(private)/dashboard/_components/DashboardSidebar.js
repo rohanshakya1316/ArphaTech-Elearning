@@ -72,9 +72,9 @@ const DashboardSidebar = ({
   const normalizedRole = role?.toLowerCase();
   const navigation = dashboardNavigation[normalizedRole] || [];
 
-  const displayName = user.full_name || "User";
-  const email = user.email || "";
-  const profileImage = user.profile?.profile_image;
+  const displayName = user?.full_name || "User";
+  const email = user?.email || "";
+  const profileImage = user?.profile?.profile_image;
 
   const handleNavigate = () => {
     onClose?.();
