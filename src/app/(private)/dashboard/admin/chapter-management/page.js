@@ -23,6 +23,7 @@ import {
 } from "@/api/academics";
 import { getFormattedDateforDisplay } from "@/helpers/getDateUtilities";
 import { useInitialData } from "@/hooks/useInitialData";
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 
 const PAGE_SIZE = 10;
 
@@ -32,29 +33,6 @@ const initialFormData = {
   name: "",
   description: "",
   is_active: "",
-};
-
-// Get a useful error message from the backend
-const getErrorMessage = (error) => {
-  const data = error.response?.data;
-
-  if (data?.detail) return data.detail;
-  if (data?.message) return data.message;
-
-  // Handle Django field validation errors
-  if (data && typeof data === "object") {
-    const firstError = Object.values(data)[0];
-
-    if (Array.isArray(firstError)) {
-      return firstError[0];
-    }
-
-    if (typeof firstError === "string") {
-      return firstError;
-    }
-  }
-
-  return "Something went wrong. Please try again.";
 };
 
 const ChapterManagementPage = () => {
@@ -125,7 +103,7 @@ const ChapterManagementPage = () => {
         console.error("Fetch chapters error:", error);
 
         if (isMounted) {
-          toast.error(getErrorMessage(error));
+          toast.error(getApiErrorMessage(error));
         }
       } finally {
         if (isMounted) {
@@ -168,7 +146,7 @@ const ChapterManagementPage = () => {
       setRefresh((prev) => !prev);
     } catch (error) {
       console.error("Delete chapter error:", error);
-      toast.error(getErrorMessage(error));
+      toast.error(getApiErrorMessage(error));
     } finally {
       setDeleting(false);
     }
@@ -238,8 +216,7 @@ const ChapterManagementPage = () => {
       reset(initialFormData);
       setRefresh((prev) => !prev);
     } catch (error) {
-      console.error("Chapter save error:", error);
-      toast.error(getErrorMessage(error));
+      toast.error(getApiErrorMessage(error));
     } finally {
       setSaving(false);
     }

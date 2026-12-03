@@ -14,6 +14,7 @@ import {
 } from "@/api/academics";
 import { getFormattedDateforDisplay } from "@/helpers/getDateUtilities";
 import { useInitialData } from "@/hooks/useInitialData";
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 
 const PAGE_SIZE = 10;
 
@@ -25,29 +26,6 @@ const initialFormData = {
   display_order: "",
   created_at: "",
   updated_at: "",
-};
-
-// Get a useful error message from the backend
-const getErrorMessage = (error) => {
-  const data = error.response?.data;
-
-  if (data?.detail) return data.detail;
-  if (data?.message) return data.message;
-
-  // Handle Django field validation errors
-  if (data && typeof data === "object") {
-    const firstError = Object.values(data)[0];
-
-    if (Array.isArray(firstError)) {
-      return firstError[0];
-    }
-
-    if (typeof firstError === "string") {
-      return firstError;
-    }
-  }
-
-  return "Something went wrong. Please try again.";
 };
 
 const ClasslevelManagementPage = () => {
@@ -115,7 +93,7 @@ const ClasslevelManagementPage = () => {
         console.error("Fetch classlevels error:", error);
 
         if (isMounted) {
-          toast.error(getErrorMessage(error));
+          toast.error(getApiErrorMessage(error));
         }
       } finally {
         if (isMounted) {
@@ -198,7 +176,7 @@ const ClasslevelManagementPage = () => {
       setRefresh((prev) => !prev);
     } catch (error) {
       console.error("Class Level save error:", error);
-      toast.error(getErrorMessage(error));
+      toast.error(getApiErrorMessage(error));
     } finally {
       setSaving(false);
     }

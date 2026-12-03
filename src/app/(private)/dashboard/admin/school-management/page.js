@@ -8,6 +8,7 @@ import Pagination from "@/components/Pagination";
 import { toast } from "react-toastify";
 
 import { createSchool, getSchoolList, updateSchool } from "@/api/academics";
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 
 const PAGE_SIZE = 10;
 
@@ -17,29 +18,6 @@ const initialFormData = {
   school_type: "",
   is_verified: "",
   created_by_name: "",
-};
-
-// Get a useful error message from the backend
-const getErrorMessage = (error) => {
-  const data = error.response?.data;
-
-  if (data?.detail) return data.detail;
-  if (data?.message) return data.message;
-
-  // Handle Django field validation errors
-  if (data && typeof data === "object") {
-    const firstError = Object.values(data)[0];
-
-    if (Array.isArray(firstError)) {
-      return firstError[0];
-    }
-
-    if (typeof firstError === "string") {
-      return firstError;
-    }
-  }
-
-  return "Something went wrong. Please try again.";
 };
 
 const SchoolManagementPage = () => {
@@ -108,7 +86,7 @@ const SchoolManagementPage = () => {
         console.error("Fetch schools error:", error);
 
         if (isMounted) {
-          toast.error(getErrorMessage(error));
+          toast.error(getApiErrorMessage(error));
         }
       } finally {
         if (isMounted) {
@@ -192,7 +170,7 @@ const SchoolManagementPage = () => {
       setRefresh((prev) => !prev);
     } catch (error) {
       console.error("School save error:", error);
-      toast.error(getErrorMessage(error));
+      toast.error(getApiErrorMessage(error));
     } finally {
       setSaving(false);
     }

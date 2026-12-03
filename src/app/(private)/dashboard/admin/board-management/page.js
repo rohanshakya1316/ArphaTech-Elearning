@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 
 import { createFaculty, getFacultyList, updateFaculty } from "@/api/academics";
 import { getFormattedDateforDisplay } from "@/helpers/getDateUtilities";
+import { getApiErrorMessage } from "@/helpers/getApiErrorMessage";
 
 const PAGE_SIZE = 10;
 
@@ -19,30 +20,7 @@ const initialFormData = {
   updated_at: "",
 };
 
-// Get a useful error message from the backend
-const getErrorMessage = (error) => {
-  const data = error.response?.data;
-
-  if (data?.detail) return data.detail;
-  if (data?.message) return data.message;
-
-  // Handle Django field validation errors
-  if (data && typeof data === "object") {
-    const firstError = Object.values(data)[0];
-
-    if (Array.isArray(firstError)) {
-      return firstError[0];
-    }
-
-    if (typeof firstError === "string") {
-      return firstError;
-    }
-  }
-
-  return "Something went wrong. Please try again.";
-};
-
-const FacultyManagementPage = () => {
+const BoardManagementPage = () => {
   // Faculty data
   const [faculties, setFaculties] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -97,10 +75,10 @@ const FacultyManagementPage = () => {
         setFaculties(data);
         setTotalCount(responseData.count ?? data.length);
       } catch (error) {
-        console.error("Fetch faculties error:", error);
+        console.error("Fetch boards error:", error);
 
         if (isMounted) {
-          toast.error(getErrorMessage(error));
+          toast.error(getApiErrorMessage(error));
         }
       } finally {
         if (isMounted) {
@@ -118,14 +96,14 @@ const FacultyManagementPage = () => {
 
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
-  // Open Add Faculty modal
+  // Open Add Board modal
   const handleAddFaculty = () => {
     setSelectedFaculty(null);
     reset(initialFormData);
     setShowModal(true);
   };
 
-  // Open Update Faculty modal
+  // Open Update Board modal
   const handleEditFaculty = (faculty) => {
     setSelectedFaculty(faculty);
 
@@ -164,10 +142,10 @@ const FacultyManagementPage = () => {
 
       if (isEditing) {
         await updateFaculty(selectedFaculty.id, payload);
-        toast.success("Faculty updated successfully!");
+        toast.success("Board updated successfully!");
       } else {
         await createFaculty(payload);
-        toast.success("Faculty created successfully!");
+        toast.success("Board created successfully!");
       }
 
       // Close modal and reset form after successful submission
@@ -176,8 +154,7 @@ const FacultyManagementPage = () => {
       reset(initialFormData);
       setRefresh((prev) => !prev);
     } catch (error) {
-      console.error("Faculty save error:", error);
-      toast.error(getErrorMessage(error));
+      toast.error(getApiErrorMessage(error));
     } finally {
       setSaving(false);
     }
@@ -189,11 +166,11 @@ const FacultyManagementPage = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-heading">
-            Faculty Management
+            Board / University Management
           </h1>
 
           <p className="mt-1 text-sm text-body">
-            Manage faculties in your elearning platform.
+            Manage board and university in your elearning platform.
           </p>
         </div>
 
@@ -203,7 +180,7 @@ const FacultyManagementPage = () => {
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover"
         >
           <Plus size={18} />
-          Add Faculty
+          Add Board / University
         </button>
       </div>
 
@@ -224,7 +201,7 @@ const FacultyManagementPage = () => {
                 setSearch(e.target.value);
                 setCurrentPage(1);
               }}
-              placeholder="Search faculties..."
+              placeholder="Search board or universities ..."
               className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
             />
           </div>
@@ -237,32 +214,32 @@ const FacultyManagementPage = () => {
           Showing{" "}
           <span className="font-semibold text-heading">{faculties.length}</span>{" "}
           of <span className="font-semibold text-heading">{totalCount}</span>{" "}
-          faculties{" "}
+          boards{" "}
         </p>
       </div>
 
       {/* Faculty Table */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-card shadow-sm">
         <div className="border-b border-slate-200 px-5 py-4">
-          <h2 className="font-semibold text-heading">Available Faculties</h2>
+          <h2 className="font-semibold text-heading">Available Board / University</h2>
         </div>
 
         {loading ? (
           <div className="flex flex-col items-center justify-center py-16">
             <Loader2 className="animate-spin text-primary" size={30} />
 
-            <p className="mt-3 text-sm text-muted">Loading faculties...</p>
+            <p className="mt-3 text-sm text-muted">Loading boards...</p>
           </div>
         ) : faculties.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
             <BookOpen size={40} className="text-muted" />
 
             <h3 className="mt-3 font-semibold text-heading">
-              No faculties found
+              No Board / University found
             </h3>
 
             <p className="mt-1 text-sm text-body">
-              Try changing your filters or add a new faculty.
+              Try changing your filters or add a new board or university.
             </p>
 
             <button
@@ -271,7 +248,7 @@ const FacultyManagementPage = () => {
               className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-hover"
             >
               <Plus size={16} />
-              Add Faculty
+              Add Board / University
             </button>
           </div>
         ) : (
@@ -279,7 +256,7 @@ const FacultyManagementPage = () => {
             <table className="w-full min-w-187.5 text-left text-sm">
               <thead className="bg-background text-muted">
                 <tr>
-                  <th className="px-5 py-4 font-medium">Faculty</th>
+                  <th className="px-5 py-4 font-medium">Board Name</th>
 
                   <th className="px-5 py-4 font-medium">Description</th>
 
@@ -338,7 +315,7 @@ const FacultyManagementPage = () => {
         />
       )}
 
-      {/* Add / Update Faculty Modal */}
+      {/* Add / Update Board / University Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
           <div className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-xl">
@@ -346,13 +323,13 @@ const FacultyManagementPage = () => {
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
               <div>
                 <h2 className="text-lg font-bold text-heading">
-                  {isEditing ? "Update Faculty" : "Add New Faculty"}
+                  {isEditing ? "Update Board" : "Add New Board"}
                 </h2>
 
                 <p className="mt-1 text-xs text-muted">
                   {isEditing
-                    ? "Update the faculty information below."
-                    : "Enter the details to create a new faculty."}
+                    ? "Update the board information below."
+                    : "Enter the details to create a new board."}
                 </p>
               </div>
 
@@ -374,16 +351,16 @@ const FacultyManagementPage = () => {
               {/* Faculty Name */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-heading">
-                  Faculty Name <span className="text-error">*</span>
+                  Board / University Name <span className="text-error">*</span>
                 </label>
 
                 <input
                   type="text"
                   placeholder="e.g. Computer Science"
                   {...register("name", {
-                    required: "Faculty name is required.",
+                    required: "Board name is required.",
                     validate: (value) =>
-                      value.trim() !== "" || "Faculty name cannot be empty.",
+                      value.trim() !== "" || "Board name cannot be empty.",
                   })}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                 />
@@ -395,19 +372,19 @@ const FacultyManagementPage = () => {
                 )}
               </div>
 
-              {/* Faculty Description */}
+              {/* Board / University Description */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-heading">
-                  Faculty Description<span className="text-error">*</span>
+                  Board / University Description<span className="text-error">*</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Faculty of Computer Science"
+                  placeholder="e.g. Tribhuwan University"
                   {...register("description", {
-                    required: "Faculty description is required.",
+                    required: "Board description is required.",
                     validate: (value) =>
                       value.trim() !== "" ||
-                      "Faculty description cannot be empty.",
+                      "Board / University description cannot be empty.",
                   })}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                 />
@@ -430,7 +407,7 @@ const FacultyManagementPage = () => {
                     <input
                       type="text"
                       disabled
-                      placeholder="Faculty Created At"
+                      placeholder="Board Created At"
                       {...register("created_at")}
                       className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-gray-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                     />
@@ -445,7 +422,7 @@ const FacultyManagementPage = () => {
                     <input
                       type="text"
                       disabled
-                      placeholder="Faculty Updated At"
+                      placeholder="Board Updated At"
                       {...register("updated_at")}
                       className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-gray-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                     />
@@ -478,7 +455,7 @@ const FacultyManagementPage = () => {
                     <>
                       {isEditing ? <Pencil size={16} /> : <Plus size={17} />}
 
-                      {isEditing ? "Update Faculty" : "Create Faculty"}
+                      {isEditing ? "Update Board" : "Create Board"}
                     </>
                   )}
                 </button>
@@ -491,4 +468,4 @@ const FacultyManagementPage = () => {
   );
 };
 
-export default FacultyManagementPage;
+export default BoardManagementPage;
