@@ -17,12 +17,15 @@ import {
 } from "lucide-react";
 import { FaGraduationCap } from "react-icons/fa";
 import { MdFlightClass, MdOutlinePlayLesson, MdSubject } from "react-icons/md";
-import { ADMIN_ROLE, STUDENT_ROLE, TEACHER_ROLE } from "./roles";
+import { ADMIN_ROLE, EDITOR_ROLE, STUDENT_ROLE, TEACHER_ROLE } from "./roles";
 import {
   ADMIN_DASHBOARD_ROUTE,
   CHANGE_PASSWORD_ROUTE,
   CHAPTER_MANAGEMENT_ROUTE,
   CLASSLEVEL_MANAGEMENT_ROUTE,
+  EDITOR_DASHBOARD_ROUTE,
+  EDITOR_NOTE_CONTENT_MANAGEMENT_ROUTE,
+  EDITOR_NOTE_ROUTE,
   FACULTY_MANAGEMENT_ROUTE,
   PROFILE_ROUTE,
   SCHOOL_MANAGEMENT_ROUTE,
@@ -39,12 +42,14 @@ export const roleLabels = {
   [STUDENT_ROLE]: "Student Portal",
   [TEACHER_ROLE]: "Teacher Portal",
   [ADMIN_ROLE]: "Administration",
+  [EDITOR_ROLE]: "Editor Portal",
 };
 
 export const dashboardRoutes = [
   STUDENT_DASHBOARD_ROUTE,
   TEACHER_DASHBOARD_ROUTE,
   ADMIN_DASHBOARD_ROUTE,
+  EDITOR_DASHBOARD_ROUTE,
 ];
 
 export const dashboardNavigation = {
@@ -224,7 +229,7 @@ export const dashboardNavigation = {
           icon: MdFlightClass,
         },
         {
-          label: "Faculties",
+          label: "Board / University",
           href: FACULTY_MANAGEMENT_ROUTE,
           icon: FaGraduationCap,
         },
@@ -276,6 +281,63 @@ export const dashboardNavigation = {
         {
           label: "Settings",
           href: "/admin/settings",
+          icon: Settings,
+        },
+      ],
+    },
+  ],
+  [EDITOR_ROLE]: [
+    {
+      title: "Overview",
+      items: [
+        {
+          label: "Dashboard",
+          href: EDITOR_DASHBOARD_ROUTE,
+          icon: LayoutDashboard,
+        },
+        {
+          label: "Analytics",
+          href: "/editor/analytics",
+          icon: BarChart3,
+        },
+      ],
+    },
+    {
+      title: "Management",
+      items: [
+        {
+          label: "Notes",
+          href: EDITOR_NOTE_ROUTE,
+          icon: Users,
+        },
+        {
+          label: "Notes Content",
+          href: EDITOR_NOTE_CONTENT_MANAGEMENT_ROUTE,
+          icon: UserRound,
+        },
+        {
+          label: "Study Notes",
+          href: "/admin/notes",
+          icon: FileText,
+        },
+      ],
+    },
+    {
+      title: "Account",
+      items: [
+        {
+          label: "My Profile",
+          href: PROFILE_ROUTE,
+          icon: UserRound,
+        },
+        {
+          label: "Security",
+          href: CHANGE_PASSWORD_ROUTE,
+          icon: TbLockPassword,
+        },
+        {
+          label: "Settings",
+          href: "/editor/settings",
           icon: Settings,
         },
       ],

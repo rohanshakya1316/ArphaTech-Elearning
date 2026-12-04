@@ -54,11 +54,14 @@ const updateOldQuestion = async (id, data) => {
 };
 
 const uploadOldQuestion = async (data) => {
-  return await api.post(`${config.apiUrl}/api/v1/notes/old-questions/create/`);
+  return await api.post(`${config.apiUrl}/api/v1/notes/old-questions/create/`, data);
 };
 
-const getNotesByStatus = async (status) => {
-  return await api.get(`${config.apiUrl}/api/v1/notes/status/${status}/`);
+const getEditorNotes = async (params = {}, config = {}) => {
+  return await api.get("/api/v1/notes/editor/list/", {
+    ...config,
+    params,
+  });
 };
 
 // * Used for resumitting the notes after rejection
@@ -89,7 +92,7 @@ export {
   getNoteById,
   getAllPublishedNotes,
   getPublishedNotesDetails,
-  getNotesByStatus,
+  getEditorNotes,
   giveRatingToPublishedNote,
   reviewAndPublishNote,
   registerViewForNote,

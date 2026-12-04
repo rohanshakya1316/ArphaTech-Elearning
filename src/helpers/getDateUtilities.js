@@ -16,6 +16,7 @@ export const getCurrentDate = () => {
 };
 
 export const getFormattedDateforDisplay = (date) => {
+  if (!date) return;
   const parsedDate = parseISO(date);
 
   // 1. Standard readable date
@@ -34,6 +35,7 @@ export const getFormattedDateforDisplay = (date) => {
 };
 
 export const getFormattedDate = (date) => {
+  if (!date) return;
   const parsedDate = parseISO(date);
   const formatted = format(parsedDate, "yyyy-MM-dd'T'HH:mm:ss");
 

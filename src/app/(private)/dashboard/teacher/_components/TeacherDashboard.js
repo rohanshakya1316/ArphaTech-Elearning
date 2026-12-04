@@ -353,7 +353,7 @@ const TeacherDashboard = () => {
                 {`${currentDate}`}
               </p>
               <h1 className="mt-2 text-2xl font-bold tracking-tight text-heading sm:text-3xl">
-                Welcome back, {`${user.full_name.split(" ")[0]}!`}
+                Welcome back, {`${user?.full_name.split(" ")[0]}!`}
               </h1>
               <p className="mt-2 text-sm text-body">
                 Here&apos;s what&apos;s happening with your courses today.

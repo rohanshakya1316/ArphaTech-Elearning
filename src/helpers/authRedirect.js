@@ -1,7 +1,13 @@
-import { ADMIN_ROLE, STUDENT_ROLE, TEACHER_ROLE } from "@/constants/roles";
+import {
+  ADMIN_ROLE,
+  EDITOR_ROLE,
+  STUDENT_ROLE,
+  TEACHER_ROLE,
+} from "@/constants/roles";
 import {
   ADMIN_DASHBOARD_ROUTE,
   DASHBOARD_ROUTE,
+  EDITOR_DASHBOARD_ROUTE,
   FORGOT_PASSWORD_ROUTE,
   HOME_ROUTE,
   LOGIN_ROUTE,
@@ -95,6 +101,10 @@ export const getAuthRedirect = ({ authState, userRole, pathname }) => {
     if (isPublicRoute || isOTPRoute || isRegistrationRoute) {
       if (userRole === ADMIN_ROLE) {
         return ADMIN_DASHBOARD_ROUTE;
+      }
+
+      if (userRole === EDITOR_ROLE) {
+        return EDITOR_DASHBOARD_ROUTE;
       }
 
       if (userRole === STUDENT_ROLE) {
