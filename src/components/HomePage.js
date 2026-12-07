@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -21,6 +22,10 @@ import {
   Globe2,
   Library,
 } from "lucide-react";
+import FeaturedNoteCard from "./FeaturedNoteCard";
+import { getAllPublishedNotes } from "@/api/notes";
+import { useEffect, useState } from "react";
+import { PUBLIC_NOTE_ROUTE } from "@/constants/routes";
 
 const categories = [
   {
@@ -46,51 +51,6 @@ const categories = [
     description: "Strengthen your foundations",
     count: "12 Courses",
     icon: Calculator,
-  },
-];
-
-const courses = [
-  {
-    id: 1,
-    title: "Complete Web Development Bootcamp",
-    instructor: "Alex Morgan",
-    category: "Development",
-    lessons: 42,
-    duration: "18 hours",
-    rating: "4.9",
-    students: "2.4k",
-    price: "Free",
-    icon: Code2,
-    theme: "bg-[#800000]",
-    level: "Beginner",
-  },
-  {
-    id: 2,
-    title: "UI/UX Design Fundamentals",
-    instructor: "Sarah Wilson",
-    category: "Creative Design",
-    lessons: 28,
-    duration: "12 hours",
-    rating: "4.8",
-    students: "1.8k",
-    price: "Free",
-    icon: Palette,
-    theme: "bg-[#315b78]",
-    level: "Beginner",
-  },
-  {
-    id: 3,
-    title: "Data Science & Machine Learning",
-    instructor: "David Cooper",
-    category: "Data Science",
-    lessons: 36,
-    duration: "20 hours",
-    rating: "4.9",
-    students: "3.1k",
-    price: "Free",
-    icon: Calculator,
-    theme: "bg-[#96702a]",
-    level: "Intermediate",
   },
 ];
 
@@ -239,76 +199,25 @@ const HeroVisual = () => {
   );
 };
 
-const CourseCard = ({ course }) => {
-  const Icon = course.icon;
-
-  return (
-    <article className="group overflow-hidden rounded-xl border border-[#e7eaf0] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#80000040] hover:shadow-[0_14px_35px_rgba(15,23,42,0.08)]">
-      <div
-        className={`relative flex h-44 items-center justify-center overflow-hidden ${course.theme} text-white sm:h-48`}
-      >
-        <div className="absolute -right-10 -top-12 h-44 w-44 rounded-full border border-white/15" />
-        <div className="absolute -bottom-16 -left-10 h-44 w-44 rounded-full border border-white/15" />
-
-        <Icon
-          size={76}
-          strokeWidth={1.15}
-          className="relative z-10 opacity-90 transition-transform duration-500 group-hover:scale-110"
-        />
-
-        <span className="absolute left-4 top-4 rounded bg-white/95 px-3 py-1.5 text-[10px] font-semibold text-[#0f172a]">
-          {course.category}
-        </span>
-
-        <span className="absolute bottom-4 right-4 rounded bg-black/20 px-3 py-1.5 text-[10px] font-medium text-white backdrop-blur-sm">
-          {course.level}
-        </span>
-      </div>
-
-      <div className="p-5 sm:p-6">
-        <div className="flex items-center gap-2 text-[11px] text-[#94a3b8]">
-          <GraduationCap size={15} />
-          {course.instructor}
-        </div>
-
-        <h3 className="mt-3 min-h-12 text-base font-bold leading-6 text-[#0f172a]">
-          {course.title}
-        </h3>
-
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#edf0f3] pb-4 text-[11px] text-[#64748b]">
-          <span className="flex items-center gap-1.5">
-            <FileText size={14} />
-            {course.lessons} Lessons
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Clock3 size={14} />
-            {course.duration}
-          </span>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs">
-            <Star size={15} className="fill-[#fbbf24] text-[#d49a19]" />
-            <strong className="text-[#0f172a]">{course.rating}</strong>
-            <span className="text-[#94a3b8]">({course.students} learners)</span>
-          </div>
-
-          <span className="text-sm font-bold text-primary">{course.price}</span>
-        </div>
-
-        <Link
-          href={`/courses/${course.id}`}
-          className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-[#e5e7eb] text-xs font-bold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-white"
-        >
-          Explore Course
-          <ArrowRight size={15} />
-        </Link>
-      </div>
-    </article>
-  );
-};
-
 const HomePage = () => {
+  const [loading, setLoading] = useState(false);
+  const [featuredNotes, setFeaturedNotes] = useState([]);
+
+  useEffect(() => {
+    const fetchPublishedNote = async () => {
+      try {
+        setLoading(true);
+        const response = await getAllPublishedNotes();
+        setFeaturedNotes(response.data);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPublishedNote();
+  }, []);
+
   return (
     <main className="w-full overflow-hidden bg-background text-heading]">
       {/* HERO SECTION */}
@@ -421,28 +330,22 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* FEATURED COURSES */}
-
+      {/* FEATURED NOTES */}
       <section className="bg-[#f0f3f7] py-20 sm:py-24">
         <div className="mx-auto w-full max-w-310 px-5 sm:px-8 lg:px-10 xl:px-12">
           <SectionHeading
             eyebrow="LEARN SOMETHING NEW"
-            title="Explore popular courses."
-            description="Build your knowledge with structured courses and discover skills worth developing."
-            link="View all courses"
-            href="/courses"
+            title="Explore Popular Notes."
+            description=" Explore carefully selected study materials to help you learn, practice, and prepare better."
+            link="View all notes"
+            href={`${PUBLIC_NOTE_ROUTE}`}
           />
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {courses.map((course) => (
-              <CourseCard key={course.id} course={course} />
-            ))}
-          </div>
+          <FeaturedNoteCard notes={featuredNotes} limit={6} />
         </div>
       </section>
 
       {/* WHY EDULEARN */}
-
       <section className="mx-auto grid w-full max-w-310 grid-cols-1 gap-14 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-24 lg:px-10 xl:px-12">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-[2px] text-primary">
@@ -501,7 +404,6 @@ const HomePage = () => {
       </section>
 
       {/* FINAL CTA */}
-
       <section className="mx-auto mb-20 w-full max-w-310 px-5 sm:px-8 lg:px-10 xl:px-12">
         <div className="relative overflow-hidden rounded-xl bg-primary px-7 py-12 text-white sm:px-12 sm:py-14 lg:flex lg:items-center lg:justify-between lg:gap-10">
           <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" />

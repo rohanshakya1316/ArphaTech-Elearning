@@ -16,9 +16,15 @@ import {
   Users,
 } from "lucide-react";
 import { FaGraduationCap } from "react-icons/fa";
-import { MdFlightClass, MdOutlinePlayLesson, MdSubject } from "react-icons/md";
+import {
+  MdClass,
+  MdFlightClass,
+  MdOutlinePlayLesson,
+  MdSubject,
+} from "react-icons/md";
 import { ADMIN_ROLE, EDITOR_ROLE, STUDENT_ROLE, TEACHER_ROLE } from "./roles";
 import {
+  ADMIN_CREATE_NOTE_ROUTE,
   ADMIN_DASHBOARD_ROUTE,
   CHANGE_PASSWORD_ROUTE,
   CHAPTER_MANAGEMENT_ROUTE,
@@ -29,6 +35,7 @@ import {
   FACULTY_MANAGEMENT_ROUTE,
   PROFILE_ROUTE,
   SCHOOL_MANAGEMENT_ROUTE,
+  SEMESTER_MANAGEMENT_ROUTE,
   STUDENT_DASHBOARD_ROUTE,
   SUBJECT_MANAGEMENT_ROUTE,
   TEACHER_DASHBOARD_ROUTE,
@@ -239,8 +246,13 @@ export const dashboardNavigation = {
           icon: School,
         },
         {
+          label: "Semesters",
+          href: SEMESTER_MANAGEMENT_ROUTE,
+          icon: MdClass,
+        },
+        {
           label: "Study Notes",
-          href: "/admin/notes",
+          href: ADMIN_CREATE_NOTE_ROUTE,
           icon: FileText,
         },
       ],

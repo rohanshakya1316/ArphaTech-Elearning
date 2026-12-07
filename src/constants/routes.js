@@ -17,6 +17,8 @@ export const ADMIN_DASHBOARD_ROUTE = `${DASHBOARD_ROUTE}/admin`;
 export const EDITOR_DASHBOARD_ROUTE = `${DASHBOARD_ROUTE}/editor`;
 
 // * Notes Management Routes
+export const PUBLIC_NOTE_ROUTE = `/notes`;
+export const ADMIN_CREATE_NOTE_ROUTE = `${ADMIN_DASHBOARD_ROUTE}/create-note`;
 export const EDITOR_NOTE_ROUTE = `${EDITOR_DASHBOARD_ROUTE}/note-management`;
 export const EDITOR_NOTE_CONTENT_MANAGEMENT_ROUTE = `${EDITOR_DASHBOARD_ROUTE}/notes-content-management`;
 export const TEACHER_NOTE_ROUTE = `${TEACHER_DASHBOARD_ROUTE}/notes`;
@@ -29,5 +31,6 @@ export const VERIFY_TEACHER_ROUTE = `${USER_MANAGEMENT_ROUTE}/verify-teacher`;
 export const CHAPTER_MANAGEMENT_ROUTE = `${ADMIN_DASHBOARD_ROUTE}/chapter-management`;
 export const CLASSLEVEL_MANAGEMENT_ROUTE = `${ADMIN_DASHBOARD_ROUTE}/classlevel-management`;
 export const FACULTY_MANAGEMENT_ROUTE = `${ADMIN_DASHBOARD_ROUTE}/board-management`;
+export const SEMESTER_MANAGEMENT_ROUTE = `${ADMIN_DASHBOARD_ROUTE}/semester-management`;
 export const SCHOOL_MANAGEMENT_ROUTE = `${ADMIN_DASHBOARD_ROUTE}/school-management`;
 export const SUBJECT_MANAGEMENT_ROUTE = `${ADMIN_DASHBOARD_ROUTE}/subject-management`;

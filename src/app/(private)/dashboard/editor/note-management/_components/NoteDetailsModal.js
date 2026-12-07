@@ -17,7 +17,7 @@ import { useState } from "react";
 
 import { reviewAndPublishNote } from "@/api/notes";
 import { getFormattedDateforDisplay } from "@/helpers/getDateUtilities";
-import { StatusBadge } from "./StatusBadge";
+import { StatusBadge } from "../../_components/StatusBadge";
 import { STATUS_OPTIONS } from "@/constants/noteStatus";
 
 const formatRating = (rating) => {

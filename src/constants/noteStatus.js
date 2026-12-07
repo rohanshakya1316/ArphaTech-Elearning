@@ -11,12 +11,28 @@ export const PUBLISHED_STATUS = "Published";
 export const REJECTED_STATUS = "Rejected";
 
 export const STATUS_OPTIONS = [
-  { value: "pending", label: "Pending" },
-  { value: "teacher_review", label: "Teacher Review" },
-  { value: "published", label: "Published" },
-  { value: "rejected", label: "Rejected" },
+  {
+    value: "pending",
+    label: "Pending",
+    description: "Waiting for editor review",
+  },
+  {
+    value: "teacher_review",
+    label: "Teacher Review",
+    description: "Send the note for teacher approval",
+  },
+  {
+    value: "published",
+    label: "Published",
+    description: "Make the note available to students",
+  },
+  {
+    value: "rejected",
+    label: "Rejected",
+    description: "Reject this note submission",
+  },
 ];
-  
+
 export const STATUS_STYLES = {
   pending: {
     label: "Pending",

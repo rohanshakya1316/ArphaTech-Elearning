@@ -8,6 +8,7 @@ import {
   Eye,
   FileText,
   GraduationCap,
+  Pencil,
   RefreshCw,
   User,
 } from "lucide-react";
@@ -21,7 +22,8 @@ import { getFormattedDateforDisplay } from "@/helpers/getDateUtilities";
 import { useInitialData } from "@/hooks/useInitialData";
 import NoteDetailsModal from "./_components/NoteDetailsModal";
 import { StatCard } from "./_components/StatCard";
-import { StatusBadge } from "./_components/StatusBadge";
+import { StatusBadge } from "../_components/StatusBadge";
+import { EDITOR_NOTE_CONTENT_MANAGEMENT_ROUTE } from "@/constants/routes";
 
 const PAGE_SIZE = 10;
 
@@ -134,6 +136,10 @@ const EditorNotesManagementPage = () => {
     }
 
     updateQueryParams({ page: nextPage });
+  };
+
+  const handleEditNote = (note) => {
+    router.push(`${EDITOR_NOTE_CONTENT_MANAGEMENT_ROUTE}/${note.id}`);
   };
 
   // Fetch notes
@@ -472,17 +478,13 @@ const EditorNotesManagementPage = () => {
                     {/* Actions */}
                     <td className="px-5 py-4">
                       <div className="flex justify-end gap-2">
-                        {note.pdf_url && (
-                          <a
-                            href={note.pdf_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Open PDF"
-                            className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-primary hover:bg-primary/5 hover:text-primary"
-                          >
-                            <Download size={16} />
-                          </a>
-                        )}
+                        <button
+                          onClick={() => handleEditNote(note)}
+                          title="Edit note"
+                          className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-primary hover:bg-primary/5 hover:text-primary"
+                        >
+                          <Pencil size={16} />
+                        </button>
 
                         <button
                           onClick={() => setSelectedNote(note)}

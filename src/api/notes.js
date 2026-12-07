@@ -1,5 +1,6 @@
 import config from "@/config/config";
 import api from "./api";
+import axios from "axios";
 
 const getAllPublishedNotes = async () => {
   return await api.get(`${config.apiUrl}/api/v1/notes/`);
@@ -24,12 +25,21 @@ const registerViewForNote = async (id, data) => {
   );
 };
 
+// * Admin Create an instant published note
+const createAdminNote = async (data) => {
+  return await api.post(`${config.apiUrl}/api/v1/notes/admin/create/`, data);
+};
+
 // * Editor Review and Publish Note
 const reviewAndPublishNote = async (id, data) => {
   return await api.patch(
     `${config.apiUrl}/api/v1/notes/editor/${id}/review/`,
     data,
   );
+};
+
+const getEditorNoteById = async (id) => {
+  return await api.get(`${config.apiUrl}/api/v1/notes/editor/${id}/`);
 };
 
 const getOldQuestions = async () => {
@@ -54,7 +64,10 @@ const updateOldQuestion = async (id, data) => {
 };
 
 const uploadOldQuestion = async (data) => {
-  return await api.post(`${config.apiUrl}/api/v1/notes/old-questions/create/`, data);
+  return await api.post(
+    `${config.apiUrl}/api/v1/notes/old-questions/create/`,
+    data,
+  );
 };
 
 const getEditorNotes = async (params = {}, config = {}) => {
@@ -94,7 +107,9 @@ export {
   getPublishedNotesDetails,
   getEditorNotes,
   giveRatingToPublishedNote,
+  createAdminNote,
   reviewAndPublishNote,
+  getEditorNoteById,
   registerViewForNote,
   uploadOldQuestion,
   deleteOldQuestion,
