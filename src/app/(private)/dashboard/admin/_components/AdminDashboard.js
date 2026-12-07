@@ -414,7 +414,7 @@ const AdminDashboard = () => {
         <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-heading sm:text-3xl">
-              Welcome back, {`${user.full_name.split(" ")[0]}` || "Admin"}!
+              Welcome back, {`${user?.full_name.split(" ")[0]}` || "Admin"}!
             </h1>
             <p className="mt-2 text-sm text-body">
               Here&apos;s what&apos;s happening with your e-learning platform
