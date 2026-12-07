@@ -32,6 +32,72 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* CKEditor workspace */
+.note-editor-wrapper .ck-editor {
+  width: 100%;
+}
+
+.note-editor-wrapper .ck.ck-toolbar {
+  border-color: #e2e8f0;
+  border-radius: 10px 10px 0 0;
+  background: #f8fafc;
+}
+
+.note-editor-wrapper .ck-editor__editable {
+  min-height: 450px;
+  max-height: 750px;
+  overflow-y: auto;
+  padding: 24px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #334155;
+  border-color: #e2e8f0 !important;
+}
+
+.note-editor-wrapper .ck-editor__editable:focus {
+  border-color: #800000 !important;
+  box-shadow: 0 0 0 1px #800000 !important;
+}
+
+.note-editor-wrapper .ck.ck-editor__main > .ck-editor__editable {
+  border-radius: 0 0 10px 10px;
+}
+
+.note-editor-wrapper .ck-content h1 {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.note-editor-wrapper .ck-content h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.note-editor-wrapper .ck-content h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.note-editor-wrapper .ck-content p {
+  margin-bottom: 12px;
+}
+
+.note-editor-wrapper .ck-content ul,
+.note-editor-wrapper .ck-content ol {
+  padding-left: 24px;
+}
+
+@media (max-width: 640px) {
+  .note-editor-wrapper .ck-editor__editable {
+    min-height: 350px;
+    padding: 14px;
+  }
+
+  .note-editor-wrapper .ck.ck-toolbar {
+    flex-wrap: wrap;
+  }
+}
+
 button {
   cursor: pointer;
 }
