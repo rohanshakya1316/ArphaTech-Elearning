@@ -33,7 +33,7 @@ const ChangePassword = () => {
 
       reset();
     } catch (error) {
-      getApiErrorMessage(error.response?.data);
+      toast.error(getApiErrorMessage(error));
     }
   };
 
