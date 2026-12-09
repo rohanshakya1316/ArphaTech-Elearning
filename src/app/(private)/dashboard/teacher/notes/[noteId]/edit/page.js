@@ -2,7 +2,7 @@
 
 import { getNoteById, updateNote } from "@/api/notes";
 import Spinner from "@/components/Spinner";
-import UploadNoteForm from "@/components/UploadNoteForm";
+import UploadNoteForm from "@/components/notes/UploadNoteForm";
 import { useInitialData } from "@/hooks/useInitialData";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";

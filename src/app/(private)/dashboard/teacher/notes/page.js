@@ -30,7 +30,7 @@ import {
   X,
 } from "lucide-react";
 import { getFormattedDateforDisplay } from "@/helpers/getDateUtilities";
-import NoteCard from "@/components/NoteCard";
+import NoteCard from "@/components/notes/NoteCard";
 
 
 

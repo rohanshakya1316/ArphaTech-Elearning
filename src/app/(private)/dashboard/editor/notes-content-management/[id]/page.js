@@ -127,7 +127,7 @@ const NoteContentManagementPage = () => {
 
         setNote(noteData);
 
-        setImagePreview(noteData.featured_image || "");
+        setImagePreview(noteData.featured_image_url || "");
         setFeaturedImageFile(null);
 
         setForm({

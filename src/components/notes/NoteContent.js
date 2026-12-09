@@ -1,15 +1,19 @@
 "use client";
 
 import DOMPurify from "isomorphic-dompurify";
+import "ckeditor5/ckeditor5-content.css";
 
 const NoteContent = ({ content }) => {
   const sanitizedContent = DOMPurify.sanitize(content || "", {
     USE_PROFILES: { html: true },
+    ADD_TAGS: ["figure", "figcaption"],
+    ADD_ATTR: ["class", "style"],
   });
 
   return (
     <article
       className="
+        ck-content note-content flow-root
         prose prose-slate max-w-none
         prose-headings:text-heading
         prose-headings:font-bold
@@ -23,6 +27,7 @@ const NoteContent = ({ content }) => {
         prose-strong:text-heading
         prose-blockquote:border-l-primary
         prose-blockquote:text-body
+        prose-img:my-0
         prose-img:rounded-xl
         prose-img:max-w-full
         prose-img:h-auto
@@ -30,7 +35,6 @@ const NoteContent = ({ content }) => {
         prose-th:bg-background
         prose-th:p-3
         prose-td:p-3
-        [&_figure]:my-8
         [&_ul]:list-disc
         [&_ol]:list-decimal
       "

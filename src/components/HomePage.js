@@ -22,10 +22,11 @@ import {
   Globe2,
   Library,
 } from "lucide-react";
-import FeaturedNoteCard from "./FeaturedNoteCard";
+import FeaturedNoteCard from "./notes/FeaturedNoteCard";
 import { getAllPublishedNotes } from "@/api/notes";
 import { useEffect, useState } from "react";
 import { PUBLIC_NOTE_ROUTE } from "@/constants/routes";
+import { NoteSkeleton } from "./notes/NoteCardSkeleton";
 
 const categories = [
   {
@@ -208,7 +209,7 @@ const HomePage = () => {
       try {
         setLoading(true);
         const response = await getAllPublishedNotes();
-        setFeaturedNotes(response.data);
+        setFeaturedNotes(response?.data?.results || []);
       } catch (error) {
         console.log(error);
       } finally {
@@ -340,6 +341,15 @@ const HomePage = () => {
             link="View all notes"
             href={`${PUBLIC_NOTE_ROUTE}`}
           />
+
+          {/* Loading State */}
+          {loading && (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <NoteSkeleton key={index} />
+              ))}
+            </div>
+          )}
 
           <FeaturedNoteCard notes={featuredNotes} limit={6} />
         </div>

@@ -1,19 +1,18 @@
-"use client";
-
+import { PUBLIC_NOTE_ROUTE } from "@/constants/routes";
+import { getFormattedDateforDisplay } from "@/helpers/getDateUtilities";
+import { ArrowRight, BookOpen, CalendarDays, Eye, Star } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, BookOpen, Eye, Star, CalendarDays } from "lucide-react";
-import { getFormattedDateforDisplay } from "@/helpers/getDateUtilities";
-import Image from "next/image";
 
-function formatViews(views = 0) {
+const formatViews = (views = 0) => {
   return new Intl.NumberFormat("en-US", {
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(views);
-}
+};
 
-function NoteImage({ src, title }) {
+const NoteImage = ({ src, title }) => {
   const [imageError, setImageError] = useState(false);
 
   return (
@@ -40,9 +39,9 @@ function NoteImage({ src, title }) {
       </div>
     </div>
   );
-}
+};
 
-function DisplayNoteCard({ note }) {
+export const DisplayNoteCard = ({ note }) => {
   const rating = Number(note.average_rating);
   const hasRating = Number.isFinite(rating) && rating > 0;
 
@@ -104,7 +103,7 @@ function DisplayNoteCard({ note }) {
             </span>
 
             <Link
-              href={`/notes/${note.id}`}
+              href={`${PUBLIC_NOTE_ROUTE}/${note.id}`}
               className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary transition-all hover:gap-2.5"
             >
               Read Notes
@@ -115,23 +114,4 @@ function DisplayNoteCard({ note }) {
       </div>
     </article>
   );
-}
-
-const FeaturedNoteCard = ({ notes = [], limit = 4 }) => {
-  const featuredNotes = notes.slice(0, limit);
-
-  if (!featuredNotes.length) return null;
-
-  return (
-    <section>
-      {/* Responsive Cards */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {featuredNotes.map((note) => (
-          <DisplayNoteCard key={note.id} note={note} />
-        ))}
-      </div>
-    </section>
-  );
 };
-
-export default FeaturedNoteCard;
