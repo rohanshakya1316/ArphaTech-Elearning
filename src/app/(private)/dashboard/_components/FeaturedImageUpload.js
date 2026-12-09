@@ -23,6 +23,7 @@ const FeaturedImageUpload = ({ value, onFileSelect }) => {
             src={value}
             width={180}
             height={180}
+            loading="eager"
             alt="Featured note preview"
             className="h-48 w-full object-cover"
           />

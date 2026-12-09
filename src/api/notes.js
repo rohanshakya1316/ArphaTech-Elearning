@@ -46,13 +46,6 @@ const createAdminNote = async (data) => {
 };
 
 // * Editor Review and Publish Note
-
-const uploadImageInCkEditor = (formData, signal) => {
-  return api.post(`http://localhost:8000/api/v1/notes/ckeditor/upload/`, formData, {
-    signal,
-  });
-};
-
 const reviewAndPublishNote = async (id, data) => {
   return await api.patch(
     `${config.apiUrl}/api/v1/notes/editor/${id}/review/`,
@@ -130,7 +123,6 @@ export {
   getEditorNotes,
   giveRatingToPublishedNote,
   createAdminNote,
-  uploadImageInCkEditor,
   reviewAndPublishNote,
   getEditorNoteById,
   registerViewForNote,

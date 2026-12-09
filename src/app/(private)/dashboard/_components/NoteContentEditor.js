@@ -1,32 +1,30 @@
 "use client";
 
-import { uploadImageInCkEditor } from "@/api/notes";
 import config from "@/config/config";
-import { CustomUploadAdapterPlugin } from "@/helpers/ckeditor/CustomUploadAdapterPlugin";
 import { useAuthStore } from "@/stores/authStore";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import {
+  BlockQuote,
+  Bold,
   ClassicEditor,
   Essentials,
-  Paragraph,
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  List,
-  BlockQuote,
-  Link,
+  Heading,
   Image,
-  ImageUpload,
-  ImageToolbar,
-  ImageStyle,
-  ImageResize,
   ImageCaption,
+  ImageResize,
+  ImageStyle,
+  ImageToolbar,
+  ImageUpload,
+  Italic,
+  Link,
+  List,
+  Paragraph,
+  SimpleUploadAdapter,
+  Strikethrough,
   Table,
   TableToolbar,
-  Heading,
+  Underline,
   Undo,
-  SimpleUploadAdapter,
 } from "ckeditor5";
 
 import "ckeditor5/ckeditor5.css";
