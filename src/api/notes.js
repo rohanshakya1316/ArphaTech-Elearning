@@ -1,13 +1,28 @@
 import config from "@/config/config";
 import api from "./api";
-import axios from "axios";
 
-const getAllPublishedNotes = async () => {
-  return await api.get(`${config.apiUrl}/api/v1/notes/`);
+const getAllPublishedNotes = async ({
+  page = 1,
+  search = "",
+  subject = "",
+  semester = "",
+  class_level = "",
+  ordering = "",
+} = {}) => {
+  return await api.get(`${config.apiUrl}/api/v1/notes/`, {
+    params: {
+      page,
+      search: search || undefined,
+      subject: subject || undefined,
+      semester: semester || undefined,
+      class_level: class_level || undefined,
+      ordering: ordering || undefined,
+    },
+  });
 };
 
-const getPublishedNotesDetails = async (id) => {
-  return await api.get(`${config.apiUrl}/api/v1/notes/${id}`);
+const getPublishedNotesDetailsById = async (id) => {
+  return await api.get(`${config.apiUrl}/api/v1/notes/${id}/`);
 };
 
 const deleteNote = async (id) => {
@@ -31,6 +46,13 @@ const createAdminNote = async (data) => {
 };
 
 // * Editor Review and Publish Note
+
+const uploadImageInCkEditor = (formData, signal) => {
+  return api.post(`http://localhost:8000/api/v1/notes/ckeditor/upload/`, formData, {
+    signal,
+  });
+};
+
 const reviewAndPublishNote = async (id, data) => {
   return await api.patch(
     `${config.apiUrl}/api/v1/notes/editor/${id}/review/`,
@@ -104,10 +126,11 @@ export {
   getAllNotesByTeacher,
   getNoteById,
   getAllPublishedNotes,
-  getPublishedNotesDetails,
+  getPublishedNotesDetailsById,
   getEditorNotes,
   giveRatingToPublishedNote,
   createAdminNote,
+  uploadImageInCkEditor,
   reviewAndPublishNote,
   getEditorNoteById,
   registerViewForNote,
