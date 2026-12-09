@@ -140,6 +140,38 @@ const getMySchools = async () => {
   return await api.get(`${config.apiUrl}/api/v1/academics/schools/my_schools/`);
 };
 
+// * Semesters Endpoints
+const getSemesterList = async ({
+  page,
+  faculty = "",
+  search = "",
+  class_level = "",
+} = {}) => {
+  return await axios.get(`${config.apiUrl}/api/v1/academics/semesters/`, {
+    params: {
+      page,
+      faculty: faculty || undefined,
+      search: search || undefined,
+      class_level: class_level || undefined,
+    },
+  });
+};
+
+const createSemester = async (data) => {
+  return await api.post(`${config.apiUrl}/api/v1/academics/semesters/`, data);
+};
+
+const getSemesterById = async (id) => {
+  return await api.post(`${config.apiUrl}/api/v1/academics/semesters/${id}/`);
+};
+
+const updateSemester = async (id, data) => {
+  return await api.patch(
+    `${config.apiUrl}/api/v1/academics/semesters/${id}/`,
+    data,
+  );
+};
+
 // * Subject Endpoints
 const getSubjectList = async ({
   page,
@@ -197,6 +229,10 @@ export {
   getClassLevelDetail,
   getFacultyDetail,
   getMySchools,
+  getSemesterList,
+  createSemester,
+  getSemesterById,
+  updateSemester,
   getSubjectDetail,
   getTeacherSchoolAffiliations,
   createChapter,
