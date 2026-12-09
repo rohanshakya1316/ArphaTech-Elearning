@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 :root {
   --primary: #800000;
@@ -6,7 +7,7 @@
   --accent: #fbbf24;
   --dark-bg: #0f172a;
   --dark-secondary: #1e293b;
-  --background: #f8fafc;
+  --background: #f8f8ff;
   --card-bg: #ffffff;
   --heading: #0f172a;
   --body-text: #475569;
@@ -52,6 +53,70 @@
   line-height: 1.8;
   color: #334155;
   border-color: #e2e8f0 !important;
+}
+
+.note-content {
+  width: 100%;
+  max-width: 100%;
+  line-height: 1.8;
+  overflow-wrap: break-word;
+}
+
+/* Images */
+.note-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Image containers */
+.note-content figure.image {
+  display: table;
+  clear: both;
+  max-width: 100%;
+  margin: 1rem 0;
+}
+
+.note-content figure.image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Center alignment */
+.note-content .image-style-align-center {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Left alignment */
+.note-content .image-style-align-left {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+/* Right alignment */
+.note-content .image-style-align-right {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+/* Side alignment */
+.note-content .image-style-side {
+  float: right;
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+  max-width: 50%;
+}
+
+/* Tables */
+.note-content figure.table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.note-content table {
+  border-collapse: collapse;
+  width: 100%;
 }
 
 .note-editor-wrapper .ck-editor__editable:focus {
