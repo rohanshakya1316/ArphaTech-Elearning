@@ -21,8 +21,8 @@ const FeaturedImageUpload = ({ value, onFileSelect }) => {
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
           <Image
             src={value}
-            width={10}
-            height={10}
+            width={180}
+            height={180}
             alt="Featured note preview"
             className="h-48 w-full object-cover"
           />
