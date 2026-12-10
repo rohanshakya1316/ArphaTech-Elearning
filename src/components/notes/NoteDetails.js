@@ -32,12 +32,10 @@ const NoteDetails = ({ id }) => {
 
     const fetchNote = async () => {
       try {
-        console.log("Inside FetchNote");
         setLoading(true);
         setError("");
 
         const response = await getPublishedNotesDetailsById(id);
-        console.log(response.data);
 
         if (isMounted) {
           setNote(response.data);

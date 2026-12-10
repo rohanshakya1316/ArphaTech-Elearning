@@ -251,7 +251,7 @@ export const dashboardNavigation = {
           icon: MdClass,
         },
         {
-          label: "Study Notes",
+          label: "Create Notes",
           href: ADMIN_CREATE_NOTE_ROUTE,
           icon: FileText,
         },

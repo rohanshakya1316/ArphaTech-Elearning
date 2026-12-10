@@ -22,9 +22,10 @@ const NoteImage = ({ src, title }) => {
           src={src}
           alt={title}
           width={200}
-          height={200}
+          height={180}
+          loading="eager"
           onError={() => setImageError(true)}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-auto w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary/10 via-slate-100 to-amber-100">
