@@ -7,6 +7,7 @@ const getAllPublishedNotes = async ({
   subject = "",
   semester = "",
   class_level = "",
+  faculty = "",
   ordering = "",
 } = {}) => {
   return await api.get(`${config.apiUrl}/api/v1/notes/`, {
@@ -16,6 +17,7 @@ const getAllPublishedNotes = async ({
       subject: subject || undefined,
       semester: semester || undefined,
       class_level: class_level || undefined,
+      faculty: faculty || undefined,
       ordering: ordering || undefined,
     },
   });

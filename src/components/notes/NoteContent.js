@@ -31,6 +31,9 @@ const NoteContent = ({ content }) => {
         prose-img:rounded-xl
         prose-img:max-w-full
         prose-img:h-auto
+        prose-img:inline-block
+        prose-figure:my-0
+        prose-figure:inline-block
         prose-table:w-full
         prose-th:bg-background
         prose-th:p-3

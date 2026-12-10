@@ -1,14 +1,20 @@
 "use client";
 
 import {
+  ArrowLeft,
   BookOpen,
+  CalendarDays,
+  ChevronRight,
   FileText,
+  GraduationCap,
+  Landmark,
   RotateCcw,
   Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
 import { getAllPublishedNotes } from "@/api/notes";
@@ -21,18 +27,10 @@ import { useInitialData } from "@/hooks/useInitialData";
 const PAGE_SIZE = 10;
 const SEARCH_DELAY = 400;
 
-const DEFAULT_FILTERS = {
-  subject: "",
-  class_level: "",
-  semester: "",
-  ordering: "-published_at",
-};
-
 const SORT_OPTIONS = [
   { label: "Newest First", value: "-published_at" },
   { label: "Oldest First", value: "published_at" },
-  { label: "Most Viewed", value: "-views" },
-  { label: "Highest Rated", value: "-average_rating" },
+  { label: "A - Z", value: "title" },
 ];
 
 const normalizeList = (data) => {
@@ -41,119 +39,38 @@ const normalizeList = (data) => {
   return [];
 };
 
-const formatViews = (views = 0) =>
-  new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(Number(views) || 0);
+// Academic selection card
+function ExplorerCard({ item, icon: Icon, description, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-card p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5"
+    >
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+        <Icon size={23} />
+      </div>
 
-// Note Card
-// function NoteCard({ note }) {
-//   const rating = Number(note.average_rating);
-//   const hasRating = Number.isFinite(rating) && rating > 0;
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate font-bold text-heading transition-colors group-hover:text-primary">
+          {item.name}
+        </h3>
 
-//   const [imageError, setImageError] = useState(false);
+        {description && (
+          <p className="mt-1 line-clamp-1 text-xs text-muted">{description}</p>
+        )}
+      </div>
 
-//   return (
-//     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl hover:shadow-slate-200/50">
-//       {/* Image */}
-//       <div className="relative aspect-16/10 overflow-hidden bg-slate-100">
-//         {note.featured_image_url && !imageError ? (
-//           <Image
-//             src={note.featured_image_url}
-//             alt={note.title}
-//             onError={() => setImageError(true)}
-//             loading="lazy"
-//             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-//           />
-//         ) : (
-//           <div className="flex h-full items-center justify-center bg-linear-to-br from-primary/10 to-amber-100">
-//             <BookOpen size={44} className="text-primary/40" />
-//           </div>
-//         )}
+      <ChevronRight
+        size={19}
+        className="shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary"
+      />
+    </button>
+  );
+}
 
-//         <span className="absolute left-3 top-3 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-semibold text-primary shadow-sm">
-//           Study Note
-//         </span>
-//       </div>
-
-//       {/* Content */}
-//       <div className="flex flex-1 flex-col p-5">
-//         {/* Subject and class */}
-//         <div className="mb-3 flex flex-wrap items-center gap-2">
-//           {note.subject_name && (
-//             <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-//               {note.subject_name}
-//             </span>
-//           )}
-
-//           {note.class_level_name && (
-//             <span className="text-xs font-medium text-muted">
-//               {note.class_level_name}
-//             </span>
-//           )}
-//         </div>
-
-//         {/* Title */}
-//         <h2 className="mb-2 line-clamp-2 text-lg font-bold leading-snug text-heading transition-colors group-hover:text-primary">
-//           {note.title}
-//         </h2>
-
-//         {/* Description */}
-//         <p className="mb-3 line-clamp-3 text-sm leading-relaxed text-body">
-//           {note.description}
-//         </p>
-
-//         {/* Semester */}
-//         {note.semester_name && (
-//           <p className="mb-4 text-xs font-medium text-muted">
-//             {note.semester_name}
-//           </p>
-//         )}
-
-//         {/* Footer */}
-//         <div className="mt-auto border-t border-slate-100 pt-4">
-//           <div className="mb-4 flex flex-wrap items-center gap-4 text-xs text-muted">
-//             <span className="flex items-center gap-1.5">
-//               <Eye size={15} />
-//               {formatViews(note.views)} views
-//             </span>
-
-//             <span className="flex items-center gap-1.5">
-//               <Star
-//                 size={15}
-//                 className={hasRating ? "fill-amber-400 text-amber-400" : ""}
-//               />
-
-//               {hasRating ? rating.toFixed(1) : "Not rated"}
-
-//               {Number(note.total_reviews) > 0 && ` (${note.total_reviews})`}
-//             </span>
-//           </div>
-
-//           <div className="flex items-center justify-between gap-2">
-//             <span className="flex items-center gap-1.5 text-xs text-muted">
-//               <CalendarDays size={14} />
-//               {getFormattedDateforDisplay(note.published_at) ||
-//                 "Recently published"}
-//             </span>
-
-//             <Link
-//               href={`/notes/${note.id}`}
-//               className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary transition-all hover:gap-2.5"
-//             >
-//               Read More
-//               <ArrowRight size={16} />
-//             </Link>
-//           </div>
-//         </div>
-//       </div>
-//     </article>
-//   );
-// }
-
-// Empty State
-function EmptyState({ onReset, hasFilters }) {
+// Empty state
+function EmptyState({ onReset }) {
   return (
     <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-card px-6 py-16 text-center">
       <div className="mb-5 rounded-2xl bg-primary/10 p-5">
@@ -162,46 +79,27 @@ function EmptyState({ onReset, hasFilters }) {
 
       <h3 className="text-xl font-bold text-heading">No notes found</h3>
 
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-body">
-        {hasFilters
-          ? "We couldn't find any notes matching your filters. Try changing your search or resetting the filters."
-          : "There are currently no published notes available. Please check back later."}
+      <p className="mt-2 max-w-md text-sm text-body">
+        No published notes are currently available for this subject. Please
+        explore another subject.
       </p>
 
-      {hasFilters && (
-        <button
-          type="button"
-          onClick={onReset}
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover"
-        >
-          <RotateCcw size={16} />
-          Reset Filters
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={onReset}
+        className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover"
+      >
+        <ArrowLeft size={16} />
+        Explore Other Subjects
+      </button>
     </div>
   );
 }
 
-// Notes Page
 const NotesPage = () => {
-  const { subjects, classLevels, semesters } = useInitialData();
+  const { faculties, classLevels, semesters, subjects } = useInitialData();
 
-  // Filter data
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
-
-  // Notes and pagination
-  const [notes, setNotes] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-
-  // Request state
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-
-  const subjectOptions = useMemo(() => normalizeList(subjects), [subjects]);
+  const boardOptions = useMemo(() => normalizeList(faculties), [faculties]);
 
   const classLevelOptions = useMemo(
     () => normalizeList(classLevels),
@@ -210,343 +108,734 @@ const NotesPage = () => {
 
   const semesterOptions = useMemo(() => normalizeList(semesters), [semesters]);
 
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+  const subjectOptions = useMemo(() => normalizeList(subjects), [subjects]);
+
+  // Hierarchical selection
+  const [selection, setSelection] = useState({
+    faculty: null,
+    class_level: null,
+    semester: null,
+    subject: null,
+  });
+
+  const hasSelectedSubject = Boolean(selection.subject);
+
+  // Notes filters
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [ordering, setOrdering] = useState("-published_at");
+
+  // Notes and pagination
+  const [notes, setNotes] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+
+  // Request state
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
+
+  // Resolve selected academic objects
+  const selectedBoard = boardOptions.find(
+    (item) => Number(item.id) === Number(selection.faculty),
+  );
+
+  const selectedClassLevel = classLevelOptions.find(
+    (item) => Number(item.id) === Number(selection.class_level),
+  );
+
+  const selectedSemester = semesterOptions.find(
+    (item) => Number(item.id) === Number(selection.semester),
+  );
+
+  const selectedSubject = subjectOptions.find(
+    (item) => Number(item.id) === Number(selection.subject),
+  );
+
+  // Filter class levels according to selected board
+  const filteredClassLevels = useMemo(() => {
+    if (!selection.faculty) return [];
+
+    return classLevelOptions.filter(
+      (item) => Number(item.faculty) === Number(selection.faculty),
+    );
+  }, [classLevelOptions, selection.faculty]);
+
+  // Filter semesters according to selected class level
+  const filteredSemesters = useMemo(() => {
+    if (!selection.class_level) return [];
+
+    return semesterOptions.filter(
+      (item) => Number(item.class_level) === Number(selection.class_level),
+    );
+  }, [semesterOptions, selection.class_level]);
+
+  /*
+   * If the selected class has semester records, the user must
+   * select a semester before choosing a subject.
+   *
+   * If it has no semester records (e.g. Grade 10), skip that step.
+   */
+  const hasSemestersForSelectedClass =
+    Boolean(selection.class_level) && filteredSemesters.length > 0;
+
+  // Filter subjects according to the selected academic path
+  const filteredSubjects = useMemo(() => {
+    if (!selection.faculty || !selection.class_level) {
+      return [];
+    }
+
+    return subjectOptions.filter((item) => {
+      const matchesFaculty = Number(item.faculty) === Number(selection.faculty);
+
+      const matchesClassLevel =
+        Number(item.class_level) === Number(selection.class_level);
+
+      /*
+       * Semester-based class:
+       *   Only show subjects belonging to the selected semester.
+       *
+       * Non-semester class:
+       *   Only show subjects whose semester is null.
+       */
+      const matchesSemester = selection.semester
+        ? Number(item.semester) === Number(selection.semester)
+        : item.semester == null;
+
+      return (
+        matchesFaculty &&
+        matchesClassLevel &&
+        matchesSemester &&
+        item.is_active !== false
+      );
+    });
+  }, [
+    subjectOptions,
+    selection.faculty,
+    selection.class_level,
+    selection.semester,
+  ]);
+
+  // Determine current explorer step
+  const currentStep = !selection.faculty
+    ? "board"
+    : !selection.class_level
+      ? "class"
+      : hasSemestersForSelectedClass && !selection.semester
+        ? "semester"
+        : !selection.subject
+          ? "subject"
+          : "notes";
+
+  const STEP_CONFIG = {
+    board: {
+      title: "Select Your Board",
+      description:
+        "Choose your educational board or university to explore available study materials.",
+      icon: Landmark,
+    },
+    class: {
+      title: "Select Your Class Level",
+      description:
+        "Choose the class or academic program you are currently studying.",
+      icon: GraduationCap,
+    },
+    semester: {
+      title: "Select Your Semester",
+      description:
+        "Select the semester for which you want to explore study notes.",
+      icon: CalendarDays,
+    },
+    subject: {
+      title: "Select Your Subject",
+      description:
+        "Choose a subject to discover its available study materials.",
+      icon: BookOpen,
+    },
+    notes: {
+      title: "Study Notes",
+      description:
+        "Explore published notes, search by title, and sort your learning resources.",
+      icon: FileText,
+    },
+  };
+
+  const stepConfig = STEP_CONFIG[currentStep];
+
+  // Selection handlers
+  const selectBoard = (id) => {
+    setSelection({
+      faculty: id,
+      class_level: null,
+      semester: null,
+      subject: null,
+    });
+
+    setCurrentPage(1);
+    setNotes([]);
+    setTotalCount(0);
+    setError(false);
+  };
+
+  const selectClassLevel = (id) => {
+    setSelection((previous) => ({
+      ...previous,
+      class_level: id,
+      semester: null,
+      subject: null,
+    }));
+
+    setCurrentPage(1);
+    setNotes([]);
+    setTotalCount(0);
+    setError(false);
+  };
+
+  const selectSemester = (id) => {
+    setSelection((previous) => ({
+      ...previous,
+      semester: id,
+      subject: null,
+    }));
+
+    setCurrentPage(1);
+    setNotes([]);
+    setTotalCount(0);
+    setError(false);
+  };
+
+  const selectSubject = (id) => {
+    setSelection((previous) => ({
+      ...previous,
+      subject: id,
+    }));
+
+    setCurrentPage(1);
+    setSearch("");
+    setDebouncedSearch("");
+    setNotes([]);
+    setTotalCount(0);
+    setError(false);
+  };
+
+  // Breadcrumb navigation
+  const navigateToStep = (step) => {
+    setSelection((previous) => {
+      switch (step) {
+        case "board":
+          return {
+            faculty: null,
+            class_level: null,
+            semester: null,
+            subject: null,
+          };
+
+        case "class":
+          return {
+            ...previous,
+            class_level: null,
+            semester: null,
+            subject: null,
+          };
+
+        case "semester":
+          return {
+            ...previous,
+            semester: null,
+            subject: null,
+          };
+
+        case "subject":
+          return {
+            ...previous,
+            subject: null,
+          };
+
+        default:
+          return previous;
+      }
+    });
+
+    setCurrentPage(1);
+    setNotes([]);
+    setTotalCount(0);
+    setError(false);
+  };
+
+  const resetExplorer = () => {
+    setSelection({
+      faculty: null,
+      class_level: null,
+      semester: null,
+      subject: null,
+    });
+
+    setSearch("");
+    setDebouncedSearch("");
+    setOrdering("-published_at");
+    setCurrentPage(1);
+    setNotes([]);
+    setTotalCount(0);
+    setError(false);
+    setLoading(false);
+  };
 
   // Debounced search
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim());
+      setCurrentPage(1);
     }, SEARCH_DELAY);
 
     return () => clearTimeout(timer);
   }, [search]);
 
-  // Filter handlers
-  const updateFilter = (name, value) => {
-    setFilters((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+  // Fetch notes only after subject selection
+  useEffect(() => {
+    if (!selection.subject) return;
 
-    // Every filter change starts from page 1.
-    setCurrentPage(1);
-  };
+    let active = true;
 
-  const handleSearch = (value) => {
-    setSearch(value);
-    setCurrentPage(1);
-  };
-
-  const resetFilters = () => {
-    setSearch("");
-    setDebouncedSearch("");
-    setFilters(DEFAULT_FILTERS);
-    setCurrentPage(1);
-  };
-
-  const hasActiveFilters =
-    Boolean(search.trim()) ||
-    filters.subject !== "" ||
-    filters.class_level !== "" ||
-    filters.semester !== "" ||
-    filters.ordering !== DEFAULT_FILTERS.ordering;
-
-  // Fetch notes
-  const fetchNotes = useCallback(
-    async (isMounted) => {
+    const fetchNotes = async () => {
       try {
-        await Promise.resolve();
-        if (!isMounted()) return;
-
         setLoading(true);
         setError(false);
 
         const response = await getAllPublishedNotes({
-          page: currentPage,
+          faculty: selection.faculty,
+          class_level: selection.class_level,
+          semester: selection.semester || undefined,
+          subject: selection.subject,
           search: debouncedSearch,
-          subject: filters.subject,
-          semester: filters.semester,
-          class_level: filters.class_level,
-          ordering: filters.ordering,
+          ordering,
+          page: currentPage,
         });
 
-        if (!isMounted()) return;
+        if (!active) return;
 
         const data = response.data;
+        const results = normalizeList(data);
 
-        setNotes(data.results || []);
-        setTotalCount(data.count || 0);
+        setNotes(results);
+
+        setTotalCount(
+          Array.isArray(data) ? data.length : (data?.count ?? results.length),
+        );
       } catch (err) {
-        if (!isMounted()) return;
+        if (!active) return;
+
         setNotes([]);
         setTotalCount(0);
         setError(true);
 
         toast.error(
-          getApiErrorMessage(error) ||
-            "Unable to load notes. Please try again.",
+          getApiErrorMessage(err) ||
+            "Unable to load study notes. Please try again.",
         );
       } finally {
-        if (isMounted()) {
+        if (active) {
           setLoading(false);
         }
       }
-    },
-    [
-      currentPage,
-      debouncedSearch,
-      filters.subject,
-      filters.semester,
-      filters.class_level,
-      filters.ordering,
-      error,
-    ],
-  );
-
-  useEffect(() => {
-    let active = true;
-
-    const loadNotes = async () => {
-      await fetchNotes(() => active);
     };
 
-    loadNotes();
+    fetchNotes();
+
     return () => {
       active = false;
     };
-  }, [fetchNotes]);
+  }, [
+    selection.faculty,
+    selection.class_level,
+    selection.semester,
+    selection.subject,
+    debouncedSearch,
+    ordering,
+    currentPage,
+    retryKey,
+  ]);
 
-  // Retry
-  const handleRetry = () => {
-    setError(false);
-    setCurrentPage((previous) => previous);
+  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+
+  const hasActiveFilters = Boolean(search) || ordering !== "-published_at";
+
+  // Current selection cards
+  const renderExplorerCards = () => {
+    switch (currentStep) {
+      case "board":
+        return boardOptions.map((item) => (
+          <ExplorerCard
+            key={item.id}
+            item={item}
+            icon={Landmark}
+            description="Board / University"
+            onClick={() => selectBoard(item.id)}
+          />
+        ));
+
+      case "class":
+        return filteredClassLevels.map((item) => (
+          <ExplorerCard
+            key={item.id}
+            item={item}
+            icon={GraduationCap}
+            description={item.level_type_display || "Class Level"}
+            onClick={() => selectClassLevel(item.id)}
+          />
+        ));
+
+      case "semester":
+        return filteredSemesters.map((item) => (
+          <ExplorerCard
+            key={item.id}
+            item={item}
+            icon={CalendarDays}
+            description={item.class_level_name}
+            onClick={() => selectSemester(item.id)}
+          />
+        ));
+
+      case "subject":
+        return filteredSubjects.map((item) => (
+          <ExplorerCard
+            key={item.id}
+            item={item}
+            icon={BookOpen}
+            description={item.semester_name || "Subject"}
+            onClick={() => selectSubject(item.id)}
+          />
+        ));
+
+      default:
+        return null;
+    }
+  };
+
+  const hasExplorerOptions = {
+    board: boardOptions.length > 0,
+    class: filteredClassLevels.length > 0,
+    semester: filteredSemesters.length > 0,
+    subject: filteredSubjects.length > 0,
+  };
+
+  // Determine where the user should go back from the subject step
+  const goBackFromSubject = () => {
+    if (hasSemestersForSelectedClass) {
+      navigateToStep("semester");
+    } else {
+      navigateToStep("class");
+    }
   };
 
   return (
     <main className="min-h-screen bg-background">
-      {/* Page Header */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-primary">
-            <BookOpen size={17} />
-            Learning Resources
-          </span>
+      s
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        {/* Breadcrumb navigation */}
+        {selection.faculty && (
+          <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
+            <button
+              type="button"
+              onClick={() => navigateToStep("board")}
+              className="font-medium text-muted transition hover:text-primary"
+            >
+              {selectedBoard?.name || "Board"}
+            </button>
 
-          <h1 className="text-3xl font-bold tracking-tight text-heading sm:text-4xl">
-            Explore Study Notes
-          </h1>
+            {selection.class_level && (
+              <>
+                <ChevronRight size={15} className="text-muted" />
 
-          <p className="mt-4 text-base leading-relaxed text-body sm:text-sm">
-            Discover quality study materials organized by subject, semester, and
-            class level. Everything you need to make learning easier.
-          </p>
-        </div>
-      </section>
+                <button
+                  type="button"
+                  onClick={() => navigateToStep("class")}
+                  className="font-medium text-muted transition hover:text-primary"
+                >
+                  {selectedClassLevel?.name}
+                </button>
+              </>
+            )}
 
-      {/* Notes Content */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Filter Header */}
-        <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal size={19} className="text-primary" />
+            {/* Only show semester breadcrumb when a semester is selected */}
+            {selection.semester && (
+              <>
+                <ChevronRight size={15} className="text-muted" />
 
-            <h2 className="font-bold text-heading">Filter Study Notes</h2>
+                <button
+                  type="button"
+                  onClick={() => navigateToStep("semester")}
+                  className="font-medium text-muted transition hover:text-primary"
+                >
+                  {selectedSemester?.name}
+                </button>
+              </>
+            )}
+
+            {selection.subject && (
+              <>
+                <ChevronRight size={15} className="text-muted" />
+
+                <button
+                  type="button"
+                  onClick={() => navigateToStep("subject")}
+                  className="font-semibold text-primary"
+                >
+                  {selectedSubject?.name}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Explorer header */}
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <stepConfig.icon size={19} className="text-primary" />
+
+              <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                {currentStep === "notes"
+                  ? "Learning Materials"
+                  : "Academic Explorer"}
+              </span>
+            </div>
+
+            <h2 className="text-2xl font-bold text-heading">
+              {stepConfig.title}
+            </h2>
+
+            <p className="mt-2 text-sm text-body">{stepConfig.description}</p>
           </div>
 
           <button
             type="button"
-            onClick={resetFilters}
-            disabled={!hasActiveFilters}
-            className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-primary transition hover:text-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={resetExplorer}
+            className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-card px-4 py-2.5 text-sm font-semibold text-body transition hover:border-primary hover:text-primary"
           >
             <RotateCcw size={15} />
-            Reset Filters
+            Start Over
           </button>
         </div>
 
-        {/* Filters */}
-        <div className="mb-8 grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-card p-4 sm:grid-cols-2 lg:grid-cols-6">
-          {/* Search */}
-          <div className="max-w-3xl lg:col-span-2">
-            <div className="relative">
-              <Search
-                size={21}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
-              />
+        {/* Academic explorer */}
+        {currentStep !== "notes" && (
+          <>
+            {hasExplorerOptions[currentStep] ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {renderExplorerCards()}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-card px-6 py-14 text-center">
+                <FileText size={36} className="mx-auto text-muted" />
 
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => handleSearch(e.target.value)}
-                placeholder="Search notes by title or keyword..."
-                className="w-full rounded-xl border border-slate-200 bg-background py-2.5 pl-12 pr-12 text-sm text-heading outline-none transition placeholder:text-muted focus:border-primary focus:ring-4 focus:ring-primary/10 sm:text-base"
-              />
+                <h3 className="mt-4 font-bold text-heading">
+                  No options available
+                </h3>
 
-              {search && (
+                <p className="mt-2 text-sm text-body">
+                  There are no available options for this selection.
+                </p>
+
                 <button
                   type="button"
-                  onClick={() => handleSearch("")}
-                  aria-label="Clear search"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-heading"
+                  onClick={() => {
+                    if (currentStep === "class") {
+                      navigateToStep("board");
+                    } else if (currentStep === "semester") {
+                      navigateToStep("class");
+                    } else if (currentStep === "subject") {
+                      goBackFromSubject();
+                    }
+                  }}
+                  className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-hover"
                 >
-                  <X size={19} />
+                  <ArrowLeft size={16} />
+                  Go Back
                 </button>
-              )}
-            </div>
-          </div>
-
-          {/* Class Level */}
-          <div className="space-y-2">
-            <select
-              id="class_level"
-              value={filters.class_level}
-              onChange={(e) => updateFilter("class_level", e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-background px-3 py-3 text-sm text-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            >
-              <option value="">All Class Levels</option>
-
-              {classLevelOptions.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Semester */}
-          <div className="space-y-2">
-            <select
-              id="semester"
-              value={filters.semester}
-              onChange={(e) => updateFilter("semester", e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-background px-3 py-3 text-sm text-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            >
-              <option value="">All Semesters</option>
-
-              {semesterOptions.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Subject */}
-          <div className="space-y-2">
-            <select
-              id="subject"
-              value={filters.subject}
-              onChange={(e) => updateFilter("subject", e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-background px-3 py-3 text-sm text-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            >
-              <option value="">All Subjects</option>
-
-              {subjectOptions.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Ordering */}
-          <div className="space-y-2">
-            <select
-              id="ordering"
-              value={filters.ordering}
-              onChange={(e) => updateFilter("ordering", e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-background px-3 py-3 text-sm text-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            >
-              {SORT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Results Header */}
-        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-heading">
-              Available Study Notes
-            </h2>
-
-            {!loading && (
-              <p className="mt-1 text-sm text-muted">
-                {totalCount} {totalCount === 1 ? "note" : "notes"} found
-              </p>
+              </div>
             )}
-          </div>
-
-          {!loading && notes.length > 0 && (
-            <p className="text-sm text-muted">
-              Showing {(currentPage - 1) * PAGE_SIZE + 1}
-              {" - "}
-              {Math.min(currentPage * PAGE_SIZE, totalCount)}
-              {" of "}
-              {totalCount}
-            </p>
-          )}
-        </div>
-
-        {/* Loading State */}
-        {loading && (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, index) => (
-              <NoteSkeleton key={index} />
-            ))}
-          </div>
-        )}
-
-        {/* Error State */}
-        {!loading && error && (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-card px-6 py-16 text-center">
-            <FileText size={38} className="text-muted" />
-
-            <h3 className="mt-4 text-lg font-bold text-heading">
-              Unable to load study notes
-            </h3>
-
-            <p className="mt-2 text-sm text-body">
-              Something went wrong while fetching the notes.
-            </p>
-
-            <button
-              type="button"
-              onClick={() => {
-                // Trigger a fresh request using a new page value.
-                setCurrentPage((previous) => previous + 1);
-                setCurrentPage((previous) => previous - 1);
-              }}
-              className="mt-5 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover"
-            >
-              Try Again
-            </button>
-          </div>
-        )}
-
-        {/* Notes Grid */}
-        {!loading && !error && notes.length > 0 && (
-          <>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {notes.map((note) => (
-                <DisplayNoteCard key={note.id} note={note} />
-              ))}
-            </div>
-
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={setCurrentPage}
-            />
           </>
         )}
 
-        {/* Empty State */}
-        {!loading && !error && notes.length === 0 && (
-          <EmptyState onReset={resetFilters} hasFilters={hasActiveFilters} />
+        {/* Notes section */}
+        {hasSelectedSubject && currentStep === "notes" && (
+          <>
+            {/* Selected subject information */}
+            <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-primary/15 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <div className="rounded-xl bg-card p-3 text-primary shadow-sm">
+                  <BookOpen size={25} />
+                </div>
+
+                <div>
+                  <h3 className="font-bold text-heading">
+                    {selectedSubject?.name}
+                  </h3>
+
+                  <p className="mt-1 text-xs text-body">
+                    {selectedBoard?.name} / {selectedClassLevel?.name}
+                    {selectedSemester && ` / ${selectedSemester.name}`}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigateToStep("subject")}
+                className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-hover"
+              >
+                <ArrowLeft size={16} />
+                Change Subject
+              </button>
+            </div>
+
+            {/* Search and sorting */}
+            <div className="mb-8 rounded-2xl border border-slate-200 bg-card p-4">
+              <div className="mb-4 flex items-center gap-2">
+                <SlidersHorizontal size={18} className="text-primary" />
+                <h3 className="font-bold text-heading">Find Study Notes</h3>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_220px]">
+                <div className="relative">
+                  <Search
+                    size={19}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+                  />
+
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search notes by title..."
+                    className="w-full rounded-xl border border-slate-200 bg-background py-3 pl-11 pr-11 text-sm text-heading outline-none transition placeholder:text-muted focus:border-primary focus:ring-4 focus:ring-primary/10"
+                  />
+
+                  {search && (
+                    <button
+                      type="button"
+                      onClick={() => setSearch("")}
+                      aria-label="Clear search"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-heading"
+                    >
+                      <X size={17} />
+                    </button>
+                  )}
+                </div>
+
+                <select
+                  value={ordering}
+                  onChange={(e) => {
+                    setOrdering(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="w-full rounded-xl border border-slate-200 bg-background px-4 py-3 text-sm text-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                >
+                  {SORT_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setOrdering("-published_at");
+                    setCurrentPage(1);
+                  }}
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-hover"
+                >
+                  <RotateCcw size={13} />
+                  Reset search and sorting
+                </button>
+              )}
+            </div>
+
+            {/* Results header */}
+            <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-xl font-bold text-heading">
+                  Available Study Notes
+                </h2>
+
+                {!loading && !error && (
+                  <p className="mt-1 text-sm text-muted">
+                    {totalCount} {totalCount === 1 ? "note" : "notes"} found
+                  </p>
+                )}
+              </div>
+
+              {!loading && !error && notes.length > 0 && (
+                <p className="text-sm text-muted">
+                  Showing {(currentPage - 1) * PAGE_SIZE + 1}
+                  {" - "}
+                  {Math.min(currentPage * PAGE_SIZE, totalCount)}
+                  {" of "}
+                  {totalCount}
+                </p>
+              )}
+            </div>
+
+            {/* Loading */}
+            {loading && (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <NoteSkeleton key={index} />
+                ))}
+              </div>
+            )}
+
+            {/* Error */}
+            {!loading && error && (
+              <div className="rounded-2xl border border-slate-200 bg-card px-6 py-16 text-center">
+                <FileText size={38} className="mx-auto text-muted" />
+
+                <h3 className="mt-4 font-bold text-heading">
+                  Unable to load study notes
+                </h3>
+
+                <p className="mt-2 text-sm text-body">
+                  Something went wrong while fetching your study materials.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setRetryKey((prev) => prev + 1)}
+                  className="mt-5 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover"
+                >
+                  Try Again
+                </button>
+              </div>
+            )}
+
+            {/* Notes */}
+            {!loading && !error && notes.length > 0 && (
+              <>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {notes.map((note) => (
+                    <DisplayNoteCard key={note.id} note={note} />
+                  ))}
+                </div>
+
+                {totalPages > 1 && (
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={setCurrentPage}
+                  />
+                )}
+              </>
+            )}
+
+            {/* Empty */}
+            {!loading && !error && notes.length === 0 && (
+              <EmptyState onReset={() => navigateToStep("subject")} />
+            )}
+          </>
         )}
       </section>
     </main>
